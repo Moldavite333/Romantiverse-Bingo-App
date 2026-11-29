@@ -151,7 +151,7 @@ try{
  await page.locator('.board .square').first().click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('romantiverse-v2')||'null')?.marked?.includes(0));
  await page.reload({waitUntil:'domcontentloaded'});
- await page.locator('.view-discover').waitFor();
+ await page.locator('main.view-discover').waitFor();
  assert.equal(await page.locator('main > [aria-label="Saved games"]:last-child').count(),1);
  await page.getByRole('button',{name:'My Card',exact:true}).click();
  await page.locator('.board .square').first().waitFor();

@@ -238,7 +238,7 @@ try{
  await host.page.evaluate(()=>sessionStorage.clear());disconnected=true;
  const returned=await host.context.newPage(),returnErrors=[];returned.on('pageerror',e=>returnErrors.push(e.message));
  await returned.goto(appUrl,{waitUntil:'domcontentloaded'});
- await returned.locator('.view-discover').waitFor();
+ await returned.locator('main.view-discover').waitFor();
  await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
  await returned.locator('.live-board .square').first().waitFor();
  assert.deepEqual(await returned.locator('.live-board .square-label').allTextContents(),savedHostLabels,'New window restores the identical card');
@@ -251,7 +251,7 @@ try{
  await returned.waitForFunction(()=>[5,6,7].every(i=>document.querySelectorAll('.live-board .square')[i].getAttribute('aria-pressed')==='true'));
  await returned.locator('.live-board .square').nth(7).click();
  await returned.waitForFunction(()=>document.querySelectorAll('.live-board .square')[7].getAttribute('aria-pressed')==='false');
- await returned.reload();await returned.locator('.view-discover').waitFor();
+ await returned.reload();await returned.locator('main.view-discover').waitFor();
  await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
  await returned.locator('.live-board .square').first().waitFor();
  assert.equal(await returned.locator('.live-board .square').nth(5).getAttribute('aria-pressed'),'true','Newly confirmed mark survives reload');
