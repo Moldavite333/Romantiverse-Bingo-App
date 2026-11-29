@@ -22,7 +22,7 @@ try{
  assert.equal(artCount,expected,'Every active trope and the branded center must be available offline');
  assert.equal(cached.filter(p=>/\.(ogg|wav)$/.test(p)).length,6,'All sound recordings must be available offline');
  assert.ok(!cached.some(p=>/[?#]/.test(p)),'Offline cache must not contain invitation/session parameters');
- await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+ await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'My Card',exact:true}).click();
  await page.waitForFunction(()=>{const a=[...document.querySelectorAll('.board .square-art')];return a.length===25&&a.every(i=>i.complete&&i.naturalWidth===384)});
  const offlineSounds=await page.evaluate(async()=>{const audio=new AudioContext();try{return await Promise.all(['mark.ogg','undo.ogg','deal.ogg','near.ogg','win-jackpot.wav','blackout.ogg'].map(async file=>{const r=await fetch('/audio/'+file);if(!r.ok)throw Error('Missing offline sound');return (await audio.decodeAudioData(await r.arrayBuffer())).duration}))}finally{await audio.close()}});
  assert.ok(offlineSounds.length===6&&offlineSounds.every(duration=>duration>0),'Offline recordings must decode');

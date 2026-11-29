@@ -31,8 +31,8 @@ try{
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));
    await page.route('https://fonts.googleapis.com/**',r=>r.abort());await page.route('https://fonts.gstatic.com/**',r=>r.abort());
-   await page.addInitScript(game=>{localStorage.setItem('romantiverse-v2',JSON.stringify(game));sessionStorage.setItem('romantiverse-last-tab','play')},{movie:{id:'refinement-inventory',title:'Illustration inventory',season:'Christmas'},card,free:true,mode:'classic',marked:[12],completed:false,startedAt:'2026-11-07T12:00:00Z'});
-   await page.goto(origin,{waitUntil:'domcontentloaded'});
+   await page.addInitScript(game=>{localStorage.setItem('romantiverse-v2',JSON.stringify(game))},{movie:{id:'refinement-inventory',title:'Illustration inventory',season:'Christmas'},card,free:true,mode:'classic',marked:[12],completed:false,startedAt:'2026-11-07T12:00:00Z'});
+   await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'My Card',exact:true}).click();
    await page.waitForFunction(()=>document.querySelectorAll('.board .square-art').length===25&&[...document.querySelectorAll('.board .square-art')].every(i=>i.complete&&i.naturalWidth));
    await page.locator('.board .square-art').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
    // Normal card proportions are assessed outside the default fullscreen view.

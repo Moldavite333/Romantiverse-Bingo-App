@@ -18,8 +18,8 @@ try{
   await page.route('https://fonts.googleapis.com/**',r=>r.abort());await page.route('https://fonts.gstatic.com/**',r=>r.abort());
   const movie={id:'artwork-review-'+theme,title:'Romantiverse Artwork Review',season:theme,synopsis:''};
   const card=buildCard(movie,{seed:2701,free:true});
-  await page.addInitScript(game=>{if(!localStorage.getItem('romantiverse-v2'))localStorage.setItem('romantiverse-v2',JSON.stringify(game));sessionStorage.setItem('romantiverse-last-tab','play')},{movie,card,free:true,mode:'classic',difficulty:'balanced',ratio:50,marked:[12],completed:false,startedAt:'2026-11-01T12:00:00Z'});
-  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  await page.addInitScript(game=>{if(!localStorage.getItem('romantiverse-v2'))localStorage.setItem('romantiverse-v2',JSON.stringify(game))},{movie,card,free:true,mode:'classic',difficulty:'balanced',ratio:50,marked:[12],completed:false,startedAt:'2026-11-01T12:00:00Z'});
+  await page.goto(origin,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'My Card',exact:true}).click();
   await page.locator('.board .square').first().waitFor();
    // Artwork-guide and page-level audits run after leaving the default fullscreen board.
    const exitScreen=async()=>{const exit=page.getByRole('button',{name:'Exit Full Screen',exact:true});if(await exit.count())await exit.click()};
@@ -52,7 +52,7 @@ try{
    assert.ok(await page.locator('.board img').evaluateAll(imgs=>imgs.every(i=>getComputedStyle(i).filter==='none')),'Marking must not obscure artwork');
    await page.locator('.board').screenshot({animations:'disabled',path:prefix+'-winner.png'});
    await page.screenshot({animations:'disabled',path:prefix+'-page.png',fullPage:true});
-   await page.reload();await page.locator('.board .in-line').first().waitFor();
+   await page.reload(); await page.getByRole('button',{name:'My Card',exact:true}).click();await page.locator('.board .in-line').first().waitFor();
    assert.equal(await page.locator('.board .in-line').count(),5,'Autosave survives reload');
    assert.equal(await page.getByRole('dialog',{name:'Happily Ever After!',exact:true}).isVisible(),true,'Restored win has an accessible celebration');
    await page.getByRole('button',{name:'Keep Playing',exact:true}).click();
@@ -74,8 +74,8 @@ try{
   await page.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));
   await page.route('**/illustrations/meet-cute.webp',r=>r.fulfill({status:404}));
   const movie={id:'broken-art',title:'Artwork error fixture',season:'Christmas'},card=buildCard(movie,{seed:1});card[0]={id:'meet-cute',label:'First meeting',category:'cheese'};
-  await page.addInitScript(game=>{localStorage.setItem('romantiverse-v2',JSON.stringify(game));sessionStorage.setItem('romantiverse-last-tab','play')},{movie,card,free:true,mode:'classic',marked:[12]});
-  await page.goto(origin);await page.locator('[data-missing-illustration="meet-cute"]').first().waitFor();
+  await page.addInitScript(game=>{localStorage.setItem('romantiverse-v2',JSON.stringify(game))},{movie,card,free:true,mode:'classic',marked:[12]});
+  await page.goto(origin);await page.getByRole('button',{name:'My Card',exact:true}).click();await page.locator('[data-missing-illustration="meet-cute"]').first().waitFor();
   assert.match(await page.locator('[data-missing-illustration="meet-cute"]').first().innerText(),/Illustration unavailable/);await page.close();
  }
  await writeFile(`artifacts/artwork/${before?'before':'after'}-browser-report.json`,JSON.stringify(results,null,2));

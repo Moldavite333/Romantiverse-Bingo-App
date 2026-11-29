@@ -7,7 +7,7 @@ const snapshot={room:{code:session.code,movie_title:'Autumn Dreams',status:'play
 test('a mobile tab discard or new window restores the same player, exact card and confirmed marks',()=>{
  const storage={tab:store(),device:store()};rememberRoom(session,snapshot,storage);storage.tab.clear();
  const saved=readActiveRoom(storage);assert.equal(saved.token,session.token);assert.deepEqual(saved.card,snapshot.card);assert.deepEqual(saved.marked,[0,4,12]);assert.equal(saved.revision,2);
- assert.equal(initialGameTab({storage}),'together');
+ assert.equal(initialGameTab({storage}),'discover');
 });
 test('existing per-tab room credentials migrate without creating another player',()=>{
  const storage={tab:store(),device:store()};storage.tab.setItem(ROOM_KEY,JSON.stringify(session));
@@ -28,10 +28,11 @@ test('corrupt or unavailable storage never prevents the game from opening',()=>{
  const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('full')}};
  assert.doesNotThrow(()=>rememberRoom(session,snapshot,{tab:blocked,device:blocked}));assert.equal(initialGameTab({storage:{tab:blocked,device:blocked}}),'discover');
 });
-test('explicit invitations and movie searches retain precedence over the remembered game',()=>{
+test('Discover opens with remembered solo and shared games, while room invitations open directly',()=>{
  const storage={tab:store(),device:store()};rememberRoom(session,snapshot,storage);
  assert.equal(initialGameTab({roomInvite:'DEF5678',storage}),'together');assert.equal(initialGameTab({search:'movie',storage}),'discover');
- storage.device.setItem('romantiverse-last-tab','discover');assert.equal(initialGameTab({storage}),'discover');
+ storage.device.setItem('romantiverse-last-tab','play');
+ assert.equal(initialGameTab({storage,game:{completed:false}}),'discover');
 });
 
 test('a full snapshot store reports failed saving even if small credentials still fit',()=>{

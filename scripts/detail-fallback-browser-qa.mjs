@@ -22,7 +22,7 @@ try{
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   // Simulate an uncached detail request offline: canonical art is precached.
   await page.evaluate(async()=>{for(const name of await caches.keys()){const cache=await caches.open(name);for(const req of await cache.keys())if(new URL(req.url).pathname.includes('/illustrations/detail/'))await cache.delete(req)}});
-  await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+  await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'My Card',exact:true}).click();
   await page.waitForFunction(()=>{const a=[...document.querySelectorAll('.board .square-art')];return a.length===25&&a.every(i=>i.complete&&i.naturalWidth===384)});
   assert.equal(await page.locator('.square-art-missing').count(),0);await page.locator('.board .square').first().click();assert.equal(await page.locator('.board .square').first().getAttribute('aria-pressed'),'true');
   await page.locator('.board').screenshot({path:`${out}/${failDetail?'failed-detail':'normal'}-offline.png`});results.push({failDetail,dpr:2,online:true,offline:true,marking:true});await context.close();

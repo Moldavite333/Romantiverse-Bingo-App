@@ -238,6 +238,8 @@ try{
  await host.page.evaluate(()=>sessionStorage.clear());disconnected=true;
  const returned=await host.context.newPage(),returnErrors=[];returned.on('pageerror',e=>returnErrors.push(e.message));
  await returned.goto(appUrl,{waitUntil:'domcontentloaded'});
+ await returned.locator('.view-discover').waitFor();
+ await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
  await returned.locator('.live-board .square').first().waitFor();
  assert.deepEqual(await returned.locator('.live-board .square-label').allTextContents(),savedHostLabels,'New window restores the identical card');
  assert.equal(await returned.locator('.live-board .square.in-line').count(),5,'Confirmed winning marks survive without network');
@@ -249,7 +251,9 @@ try{
  await returned.waitForFunction(()=>[5,6,7].every(i=>document.querySelectorAll('.live-board .square')[i].getAttribute('aria-pressed')==='true'));
  await returned.locator('.live-board .square').nth(7).click();
  await returned.waitForFunction(()=>document.querySelectorAll('.live-board .square')[7].getAttribute('aria-pressed')==='false');
- await returned.reload();await returned.locator('.live-board .square').first().waitFor();
+ await returned.reload();await returned.locator('.view-discover').waitFor();
+ await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
+ await returned.locator('.live-board .square').first().waitFor();
  assert.equal(await returned.locator('.live-board .square').nth(5).getAttribute('aria-pressed'),'true','Newly confirmed mark survives reload');
  // Fullscreen boards cover site navigation by design. Exit before changing tabs.
  const exitBoard=async()=>{const exit=returned.getByRole('button',{name:'Exit Full Screen',exact:true});if(await exit.count())await exit.click()};

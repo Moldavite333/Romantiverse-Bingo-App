@@ -36,10 +36,6 @@ export function forgetRoom(session,storage=browserRoomStorage()){
  deactivateRoom(session,storage);
  put(storage.device,ROOM_HISTORY_KEY,rememberedRooms(storage).filter(r=>r.code!==session?.code||r.player_id!==session?.player_id));
 }
-export function initialGameTab({roomInvite,search,game,storage=browserRoomStorage()}={}){
- if(roomInvite)return 'together';if(search)return 'discover';
- let last;try{last=storage.tab?.getItem('romantiverse-last-tab')||storage.device?.getItem('romantiverse-last-tab')}catch{}
- if(readActiveRoom(storage)&&(last==='together'||!last))return 'together';
- if(game&&(last==='play'||!last))return 'play';
- return 'discover';
+export function initialGameTab({roomInvite}={}){
+ return roomInvite?'together':'discover';
 }

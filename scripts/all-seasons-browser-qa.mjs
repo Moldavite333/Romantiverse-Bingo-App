@@ -49,7 +49,7 @@ try{
   await page.locator('.game-table').screenshot({path:`${out}/${width}-${theme}-winning.png`,animations:'disabled'});
   assert.equal(await page.locator('.board .square.in-line').count()>=5,true);
   if(width===1440){await page.getByRole('button',{name:'Full Screen Board',exact:true}).click();await page.waitForFunction(()=>Boolean(document.fullscreenElement));await page.screenshot({path:`${out}/1440-${theme}-fullscreen.png`,animations:'disabled'});await page.getByRole('button',{name:'Exit Full Screen',exact:true}).click()}
-  await page.reload();await page.locator('.board .square').first().waitFor();
+  await page.reload(); await page.getByRole('button',{name:'My Card',exact:true}).click();await page.locator('.board .square').first().waitFor();
   const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('romantiverse-v2')));assert.equal(restored.cardTheme,theme);assert.deepEqual([...restored.marked].sort((a,b)=>a-b),[0,1,2,3,4,12]);assert.deepEqual(errors,[]);
   results.push({width,theme,cardImages:25,normal:true,winning:true,sharing:true,reload:true,noOverflow:true});await context.close();
  }
