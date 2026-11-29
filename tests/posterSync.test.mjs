@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mergeMovieListings} from '../src/engine/movieListings.mjs';
-import {orderMoviesForBrowsing} from '../src/engine/posterOrdering.mjs';
+import {orderMoviesForBrowsing} from '../src/engine/movieOrdering.mjs';
 import {normalizePublishedPosters} from '../src/services/publishedPosters.mjs';
 
 const automatic='https://image.tmdb.org/t/p/w500/automatic.jpg';
@@ -53,10 +53,24 @@ test('public HQ normalization exposes only published poster metadata, not privat
  assert.equal('customer_email' in movie,false);
 });
 
-test('default browsing displays real posters before placeholders, without altering search relevance',()=>{
- const missing={id:'missing',title:'Missing',poster_url:null};
- const poster={id:'poster',title:'Poster',poster_url:locked};
- const input=[missing,poster,{id:'missing2',title:'Missing 2',poster_url:null}];
- assert.deepEqual(orderMoviesForBrowsing(input).map(m=>m.id),['poster','missing','missing2']);
- assert.equal(orderMoviesForBrowsing(input,'Sweet'),input);
+test('Discover sorts by release year and premiere date, regardless of poster availability',()=>{
+ const input=[
+  {id:'unknown',poster_url:locked},
+  {id:'older',release_year:2025,poster_url:locked},
+  {id:'year-only',release_year:2026},
+  {id:'early',release_year:2026,release_date:'2026-11-01',poster_url:locked},
+  {id:'latest',release_year:2026,release_date:'2026-11-28'},
+  {id:'invalid-date',release_year:2026,release_date:'2026-11-31'}
+ ];
+ assert.deepEqual(orderMoviesForBrowsing(input).map(movie=>movie.id),
+  ['latest','early','year-only','invalid-date','older','unknown']);
+ assert.equal(input[0].id,'unknown');
+});
+
+test('a duplicate schedule listing enriches the chosen movie with its exact premiere date',()=>{
+ const scheduled={id:'schedule',title:base.title,release_year:2020,release_date:'2020-10-17'};
+ const [movie]=mergeMovieListings([[base],[scheduled],[hq]]);
+ assert.equal(movie.id,base.id);
+ assert.equal(movie.release_date,'2020-10-17');
+ assert.equal(movie.poster_url,locked);
 });

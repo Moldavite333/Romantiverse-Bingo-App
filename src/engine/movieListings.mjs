@@ -1,4 +1,5 @@
 // Build a single public movie list from independent catalogs without mixing in private HQ data.
+import {knownReleaseDate} from './movieOrdering.mjs';
 // Groups are ordered by priority: locally curated titles, bundled catalog, remote catalog,
 // fictional demos, then public search results. Earlier entries win ties.
 // Later approved-host public-catalog artwork can enrich an exact title+year match, without
@@ -27,10 +28,15 @@ export function mergeMovieListings(groups){
    // Keep different known-year remakes; collapse same-year or unknown-year duplicates.
    const duplicate=prior.find(existing=>existing.year===year||existing.year===null||year===null);
    if(duplicate){
-    const chosen=result[duplicate.index];
+    let chosen=result[duplicate.index];
     // Enrich only exact known-year real titles. A deliberately HQ-locked
     // poster takes priority over automated artwork, never over movie facts.
     const sameYear=year!==null&&duplicate.year===year;
+    const releaseDate=knownReleaseDate(movie);
+    if(sameYear&&releaseDate&&Number(releaseDate.slice(0,4))===year&&!knownReleaseDate(chosen)){
+     chosen={...chosen,release_date:releaseDate};
+     result[duplicate.index]=chosen;
+    }
     const trustedHq=movie.poster_source==='hq_published';
     const approvedEnrichment=movie.poster_rights?.status==='approved'||movie.poster_source==='catalog_public';
     // Curated HQ selections may omit is_demo; a known-year exact match is safe

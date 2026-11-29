@@ -14,7 +14,7 @@ import TropeIllustration from './TropeIllustration.jsx';
 import StoryArtwork from './StoryArtwork.jsx';
 import CardArtGuide from './CardArtGuide.jsx';
 import{approvedMoviePoster}from './engine/posters.mjs';
-import{orderMoviesForBrowsing}from './engine/posterOrdering.mjs';
+import{orderMoviesForBrowsing}from './engine/movieOrdering.mjs';
 import{encodeInvitation,parseInvitation}from './engine/invitations.mjs';
 import{parseRoomInvite}from './engine/roomInvites.mjs';
 import{readDiscoverySearch}from './engine/discoverySearch.mjs';
@@ -88,7 +88,7 @@ function premiereMovie(entry){
  const isNights=title===premiereSeed[0].name;
  return {
   id:'hallmark-premiere-'+release_year+'-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
-  title,release_year,season:'Christmas',network:'Hallmark Channel',is_demo:false,
+  title,release_year,release_date:entry.airdate,season:'Christmas',network:'Hallmark Channel',is_demo:false,
   verification_status:'metadata_verified',
   source_url:'https://www.tvmaze.com/shows/86160/hallmark-channels-countdown-to-christmas/episodes',
   synopsis:isNights?'A journalist meets a man who keeps reliving Christmas Eve. He remembers every encounter. She starts fresh each time.':'',
@@ -218,7 +218,7 @@ const premiereListings=schedule.filter(entry=>{
 const multiplayerCatalog=mergeMovieListings([liveMovies,resolvedMovies,publishedMovies,showMovies,premiereListings]).filter(isLaunchMovie);
 const resolveDiscoverMovie=movie=>multiplayerCatalog.find(entry=>
  entry.release_year===movie.release_year&&entry.title.trim().toLowerCase()===movie.title.trim().toLowerCase())||movie;
-const hqPicks=mergeMovieListings([showMovies.map(resolveDiscoverMovie)]).filter(isLaunchMovie);
+const hqPicks=orderMoviesForBrowsing(mergeMovieListings([showMovies.map(resolveDiscoverMovie)]).filter(isLaunchMovie));
 const available=orderMoviesForBrowsing(mergeMovieListings([
  (sharedPackage?.movies||[]).map(m=>({...m,kind:'CHEESE LOUISE CURATED'})),
  liveMovies.map(m=>({...m,kind:'REAL MOVIE · SCENES UNVERIFIED'})),
@@ -227,7 +227,7 @@ const available=orderMoviesForBrowsing(mergeMovieListings([
  publishedMovies,
  showMovies,
  premiereListings
- ]).filter(m=>(query.trim()||m.title.trim().toLowerCase()!=='christmas in the rockies')&&isLaunchMovie(m)&&(filter==='All'||m.season===filter)&&matchesDiscoverQuery(m,query)&&(!hqOnly||!hqPicks.length||hqPicks.some(p=>p.id===m.id||p.title===m.title&&p.release_year===m.release_year))),query);
+ ]).filter(m=>(query.trim()||m.title.trim().toLowerCase()!=='christmas in the rockies')&&isLaunchMovie(m)&&(filter==='All'||m.season===filter)&&matchesDiscoverQuery(m,query)&&(!hqOnly||!hqPicks.length||hqPicks.some(p=>p.id===m.id||p.title===m.title&&p.release_year===m.release_year))));
 const activePoster=active?approvedMoviePoster(mergeMovieListings([[active],liveMovies,resolvedMovies,publishedMovies,showMovies])[0]):null;
 function create(movie,selectedTheme=season){try{if(selectedTheme==='Horror'||!isLaunchMovie(movie))throw Error('Horror is reserved for a future standalone game.');const unclassified=movie.season==='Unspecified';const cardTheme=resolveCardTheme(movie,selectedTheme);const playable={...movie,season:cardTheme};let card=buildCard(playable,{seed:seed(),free,difficulty,cheeseRatio:ratio/100});
  const editorial=buildSharedCheeseSuggestions(playable,sharedPackage?.traits);
