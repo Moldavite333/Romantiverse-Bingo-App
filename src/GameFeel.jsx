@@ -26,12 +26,14 @@ export default function GameFeel({cardKey,marked,free=true,mode='classic',active
   if(!old||old.key!==cardKey){reveal();return;}
   const cue=feedbackCue(old.marked,marked,{free,mode});
   if(!cue||!gameAudio.enabled)return;
-  if(cue==='win'||cue==='blackout'){
-   // The browser unlock starts on the tap, before a server-confirmed mark arrives.
-   const ready=audioReady.current;
-   if(ready)void ready.then(ok=>{if(ok&&anchor.current&&previous.current?.key===cardKey)void gameAudio.play(cue)});
-   else void gameAudio.play(cue);
-  }else if(active)void gameAudio.play(cue);
+  if(!active&&cue!=='win'&&cue!=='blackout')return;
+  // Every cue must wait for the audio unlock started by the actual board gesture.
+  // This avoids losing the first tap on browsers with asynchronous AudioContext resume.
+  const ready=audioReady.current;
+  if(ready)void ready.then(ok=>{
+   if(ok&&anchor.current&&previous.current?.key===cardKey&&gameAudio.enabled)void gameAudio.play(cue);
+  });
+  else void gameAudio.play(cue);
  },[cardKey,marked,free,mode,active]);
  async function toggleSound(){
   const on=gameAudio.setEnabled(!enabled);setAudioNotice('');
