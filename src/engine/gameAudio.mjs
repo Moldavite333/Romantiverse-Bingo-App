@@ -1,4 +1,8 @@
 export const SOUND_KEY='romantiverse-sound-enabled';
+export const VOLUME_KEY='romantiverse-sound-volume';
+export const DEFAULT_VOLUME=50;
+const MAX_MASTER_GAIN=.7;
+const clampVolume=value=>Math.min(100,Math.max(0,Math.round(value)));
 export const CUES=Object.freeze({
  mark:[[659.25,0,.09],[880,.055,.12]],undo:[[392,0,.09]],
  deal:[[261.63,0,.09],[329.63,.09,.09],[392,.18,.09],[523.25,.27,.11],[783.99,.39,.2]],
@@ -8,10 +12,11 @@ export const CUES=Object.freeze({
 });
 
 export function createGameAudio(host=globalThis){
- let enabled=false,context=null,master=null;
+ let enabled=false,volume=DEFAULT_VOLUME,context=null,master=null;
  let warming=null;const samples=new Map();
  const listeners=new Set(),voices=new Set();
  try{enabled=host.localStorage?.getItem(SOUND_KEY)==='true'}catch{}
+ try{const saved=host.localStorage?.getItem(VOLUME_KEY);if(saved!=null&&saved.trim()!==''&&Number.isFinite(Number(saved)))volume=clampVolume(Number(saved))}catch{}
  const supported=()=>Boolean(host.AudioContext||host.webkitAudioContext);
  function hush(){for(const voice of voices){try{voice.stop()}catch{}}voices.clear()}
  function setEnabled(value){
@@ -19,11 +24,18 @@ export function createGameAudio(host=globalThis){
   try{host.localStorage?.setItem(SOUND_KEY,String(enabled))}catch{}
   for(const fn of listeners)fn();return enabled;
  }
+ function setVolume(value){
+  if(!Number.isFinite(value))return volume;
+  volume=clampVolume(value);
+  if(master)master.gain.value=MAX_MASTER_GAIN*volume/100;
+  try{host.localStorage?.setItem(VOLUME_KEY,String(volume))}catch{}
+  for(const fn of listeners)fn();return volume;
+ }
  // Called only from a real button/board gesture, never from mount or restoration.
  async function unlock(){
   if(!enabled||!supported())return false;
   try{
-   if(!context){const Context=host.AudioContext||host.webkitAudioContext;context=new Context();master=context.createGain();master.gain.value=.35;master.connect(context.destination);}
+   if(!context){const Context=host.AudioContext||host.webkitAudioContext;context=new Context();master=context.createGain();master.gain.value=MAX_MASTER_GAIN*volume/100;master.connect(context.destination);}
    if(context.state!=='running')await context.resume();
    if(!warming&&host.fetch&&context.decodeAudioData)warming=Promise.allSettled(Object.keys(CUES).map(async cue=>{
     const response=await host.fetch('/audio/'+(cue==='win'?'win-jackpot.wav':cue+'.ogg'),{signal:host.AbortSignal?.timeout(4000)});
@@ -60,6 +72,6 @@ export function createGameAudio(host=globalThis){
    return true;
   }catch{return false}
  }
- return {get enabled(){return enabled},supported,setEnabled,unlock,play,hush,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)}};
+ return {get enabled(){return enabled},get volume(){return volume},supported,setEnabled,setVolume,unlock,play,hush,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)}};
 }
 export const gameAudio=createGameAudio();
