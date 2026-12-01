@@ -6,6 +6,7 @@ import './game-feel.css';
 export default function GameFeel({cardKey,marked,free=true,mode='classic',active=true}){
  const anchor=useRef(null),previous=useRef(null),timer=useRef(null),audioReady=useRef(null);
  const enabled=useSyncExternalStore(gameAudio.subscribe,()=>gameAudio.enabled,()=>false);
+ const volume=useSyncExternalStore(gameAudio.subscribe,()=>gameAudio.volume,()=>50);
  const [audioNotice,setAudioNotice]=useState('');
  const progress=gameProgress(marked,free);
  function reveal(audible=false){
@@ -42,7 +43,7 @@ export default function GameFeel({cardKey,marked,free=true,mode='classic',active
  const message=progress.blackout?'Every square. A perfect ending.':mode==='blackout'?`${25-new Set(marked).size} squares to blackout`:progress.lines?`${progress.lines} ${progress.lines===1?'line':'lines'} — take a bow!`:progress.remaining===1?'One square from Bingo!':`${progress.remaining} squares from your closest line`;
  return <div className="game-feel" ref={anchor}>
   <div className="game-feel-progress"><span className="game-feel-lights" aria-hidden="true">✦ · ✦ · ✦</span><span role="status" className={progress.remaining===1&&!progress.lines?'one-away':''}>{message}</span></div>
-  <div className="game-feel-controls"><button type="button" className="sound-toggle" disabled={!gameAudio.supported()} aria-pressed={enabled} onClick={toggleSound}>{gameAudio.supported()?(enabled?'Sound on':'Sound off'):'Sound unavailable'}</button><button type="button" onClick={()=>reveal(true)}>Replay reveal</button></div>
+  <div className="game-feel-controls"><button type="button" className="sound-toggle" disabled={!gameAudio.supported()} aria-pressed={enabled} onClick={toggleSound}>{gameAudio.supported()?(enabled?'Sound on':'Sound off'):'Sound unavailable'}</button><label className="game-feel-volume">Volume <input type="range" min="0" max="100" step="1" aria-label="Sound effects volume" disabled={!gameAudio.supported()} value={volume} onChange={e=>gameAudio.setVolume(Number(e.target.value))}/><output>{volume}%</output></label><button type="button" onClick={()=>reveal(true)}>Replay reveal</button></div>
   {audioNotice&&<small role="status">{audioNotice}</small>}
  </div>;
 }
