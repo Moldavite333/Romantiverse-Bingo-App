@@ -23,7 +23,7 @@ export function createGameAudio(host=globalThis){
  async function unlock(){
   if(!enabled||!supported())return false;
   try{
-   if(!context){const Context=host.AudioContext||host.webkitAudioContext;context=new Context();master=context.createGain();master.gain.value=.1;master.connect(context.destination);}
+   if(!context){const Context=host.AudioContext||host.webkitAudioContext;context=new Context();master=context.createGain();master.gain.value=.35;master.connect(context.destination);}
    if(context.state!=='running')await context.resume();
    if(!warming&&host.fetch&&context.decodeAudioData)warming=Promise.allSettled(Object.keys(CUES).map(async cue=>{
     const response=await host.fetch('/audio/'+(cue==='win'?'win-jackpot.wav':cue+'.ogg'),{signal:host.AbortSignal?.timeout(4000)});
