@@ -216,7 +216,8 @@ try{
   const save=fixture.page.locator('.board-screen').getByRole('button',{name:'Save Game',exact:true});
   assert.ok(await save.evaluate(el=>{
    const rect=el.getBoundingClientRect();
-   return rect.top>=0&&rect.bottom<=innerHeight&&rect.height>=44;
+   const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+   return rect.top>=0&&rect.top<100&&rect.bottom<=innerHeight&&rect.height>=44&&el.contains(hit);
   }));
   await save.click();
   const dialog=fixture.page.getByRole('dialog',{name:'Game saved'});
