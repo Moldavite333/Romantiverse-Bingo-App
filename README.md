@@ -17,7 +17,7 @@ React + Vite movie-night bingo game with a deterministic 5×5 scoring engine, th
 
 ## Save Game and Cheese Tray
 
-- Save Game is available above solo and shared boards, including fullscreen. It saves the current card on the device and lets the player choose whether to add a public nickname and score to the Cheese Tray. Saving a shared card leaves the room running.
+- Save Game is the first action in the pinned header for solo and shared boards, including fullscreen. It saves the current card on the device and lets the player choose whether to add a public nickname and score to the Cheese Tray. Saving a shared card leaves the room running.
 - A browser can reuse its nickname across games. The database rejects names claimed by another browser, including differences in capitalization and repeated spaces. A saved game can introduce a nickname with zero points. The leaderboard continues to count completed lines and one best score per movie.
 - Deploy the `cheese_tray_unique_saved_nicknames` migration to the Romantiverse Bingo project before publishing the web build. The previous web build can still use its original score endpoint.
 

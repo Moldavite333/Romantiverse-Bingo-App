@@ -14,12 +14,29 @@
  font-size: .85rem;
  line-height: 1.25;
 }
-.board-screen .save-game {
+.table-heading.board-actions {
  position: sticky;
- top: 0;
- z-index: 1;
- margin: 0;
+ top: env(safe-area-inset-top, 0px);
+ z-index: 3;
+ align-items: flex-start;
  background: var(--rom-cream);
+}
+.board-actions .save-game {
+ flex: 1;
+ margin: 0;
+ min-width: 0;
+}
+.board-actions .save-game > button {
+ background: #193f35;
+ color: #fff9e9;
+ border-color: #193f35;
+ white-space: nowrap;
+}
+.board-actions .board-screen-toggle {
+ min-height: 44px;
+}
+.board-screen .board-actions {
+ top: 0;
 }
 .save-game-dialog {
  position: fixed;

@@ -46,10 +46,12 @@ try{
   await page.getByRole('button',{name:'Play This Movie'}).first().click();
   await page.locator('.game-table.board-screen').waitFor();
   const fullscreenSave=page.locator('.board-screen').getByRole('button',{name:'Save Game',exact:true});
-  assert.ok(await fullscreenSave.evaluate(el=>{
+  const saveIsOnScreen=el=>{
    const rect=el.getBoundingClientRect();
-   return rect.top>=0&&rect.bottom<=innerHeight&&rect.height>=44;
-  }),'Save Game is a visible fullscreen tap target');
+   const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+   return rect.top>=0&&rect.top<100&&rect.bottom<=innerHeight&&rect.height>=44&&el.contains(hit);
+  };
+  assert.ok(await fullscreenSave.evaluate(saveIsOnScreen),'Save Game is a visible fullscreen header action');
   if(width===390){
    const square=page.locator('.board-screen .square').first();
    await square.click();
@@ -62,6 +64,12 @@ try{
   }
   const exitScreen=async()=>{const exit=page.getByRole('button',{name:'Exit Full Screen',exact:true});if(await exit.count())await exit.click()};
   await exitScreen();
+  const save=page.locator('.game-table .board-actions').getByRole('button',{name:'Save Game',exact:true});
+  assert.ok(await save.evaluate(saveIsOnScreen),'Save Game stays visible after leaving fullscreen');
+  if(width===390){
+   await page.locator('.game-table .board').evaluate(board=>scrollBy(0,board.getBoundingClientRect().top+100));
+   assert.ok(await save.evaluate(saveIsOnScreen),'Save Game stays visible when scrolling the regular board');
+  }
   if(await page.locator('.toast button').count())await page.locator('.toast button').click();
   await page.waitForFunction(()=>{const images=[...document.querySelectorAll('.board .square-art')];return images.length===25&&images.every(i=>i.complete&&i.naturalWidth===384)});
   // New boards open fullscreen. Exit to inspect the normal page layout.
