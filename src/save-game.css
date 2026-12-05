@@ -27,10 +27,22 @@
  min-width: 0;
 }
 .board-actions .save-game > button {
- background: #193f35;
- color: #fff9e9;
- border-color: #193f35;
+ min-height: 48px;
+ padding: 8px 16px;
+ background: #f9cd54;
+ color: #252115;
+ border: 2px solid #75510c;
+ font-size: clamp(.95rem, 2.5vw, 1.125rem);
+ font-weight: 800;
+ text-transform: uppercase;
  white-space: nowrap;
+}
+.board-actions .save-game > button:enabled:hover {
+ background: #ffe08b;
+}
+.board-actions .save-game > button:focus-visible {
+ outline: 2px solid #252115;
+ outline-offset: 2px;
 }
 .board-actions .board-screen-toggle {
  min-height: 44px;

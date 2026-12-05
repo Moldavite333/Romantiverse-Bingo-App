@@ -40,7 +40,7 @@ export default function SaveGame({game, saveCard, suggestedNickname='', disabled
  }
 
  return <div className="save-game">
-  <button type="button" className="primary" disabled={disabled} onClick={open}>Save Game</button>
+  <button type="button" className="primary" disabled={disabled} onClick={open}>Save Results</button>
   <span role="status">{status}</span>
   <dialog ref={dialog} className="save-game-dialog" aria-labelledby={titleId}
    onCancel={event=>{if(request.current)event.preventDefault()}}>

@@ -213,7 +213,7 @@ try{
   await fixture.page.screenshot({path:`artifacts/multiplayer-fullscreen/${name}.png`,animations:'disabled'});
  }
  for(const [fixture,nickname] of [[host,'Nick'],[guest,'Jenny']]){
-  const save=fixture.page.locator('.board-screen').getByRole('button',{name:'Save Game',exact:true});
+  const save=fixture.page.locator('.board-screen').getByRole('button',{name:'Save Results',exact:true});
   assert.ok(await save.evaluate(el=>{
    const rect=el.getBoundingClientRect();
    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
