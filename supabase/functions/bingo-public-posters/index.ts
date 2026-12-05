@@ -75,7 +75,30 @@ async function catalogCandidates(){
     seen.add(key);candidates.push({title,release_year,season:seasonOf(item.season)});
   }
   if(!candidates.length)throw Error('Public Bingo catalog has no eligible titles');
-  return candidates;
+  // Discover also shows current Hallmark premieres from this public schedule.
+  // Prioritize them so newly listed films get artwork checks in the next batch.
+  try{
+    const schedule=await fetch('https://api.tvmaze.com/shows/86160/episodes',{signal:timeout(5000)});
+    if(!schedule.ok)throw Error('Hallmark schedule returned '+schedule.status);
+    const episodes=await schedule.json();
+    if(!Array.isArray(episodes))throw Error('Invalid Hallmark schedule');
+    const today=Date.parse(new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+    const premieres=[];
+    for(const entry of episodes){
+      const title=typeof entry?.name==='string'?clean(entry.name):'';
+      if(!title||title.length>250||typeof entry.airdate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.airdate))continue;
+      const days=(Date.parse(entry.airdate)-today)/86400000;
+      if(!Number.isFinite(days)||days< -60||days>30)continue;
+      const release_year=Number(entry.airdate.slice(0,4));
+      const key=release_year+'|'+title.toLowerCase();
+      if(seen.has(key))continue;
+      seen.add(key);premieres.push({title,release_year,season:'Christmas'});
+    }
+    return [...premieres,...candidates].slice(0,MAX_CATALOG_MOVIES);
+  }catch(error){
+    console.warn('Poster refresh using bundled catalog:',error);
+    return candidates;
+  }
 }
 
 async function refresh(){
