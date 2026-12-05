@@ -271,6 +271,7 @@ try{
  const returned=await host.context.newPage(),returnErrors=[];returned.on('pageerror',e=>returnErrors.push(e.message));
  await returned.goto(appUrl,{waitUntil:'domcontentloaded'});
  await returned.locator('main.view-discover').waitFor();
+ await returned.getByRole('button',{name:/^My Games/}).click();
  await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
  await returned.locator('.live-board .square').first().waitFor();
  assert.deepEqual(await returned.locator('.live-board .square-label').allTextContents(),savedHostLabels,'New window restores the identical card');
@@ -284,6 +285,7 @@ try{
  await returned.locator('.live-board .square').nth(7).click();
  await returned.waitForFunction(()=>document.querySelectorAll('.live-board .square')[7].getAttribute('aria-pressed')==='false');
  await returned.reload();await returned.locator('main.view-discover').waitFor();
+ await returned.getByRole('button',{name:/^My Games/}).click();
  await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
  await returned.locator('.live-board .square').first().waitFor();
  assert.equal(await returned.locator('.live-board .square').nth(5).getAttribute('aria-pressed'),'true','Newly confirmed mark survives reload');
@@ -291,7 +293,7 @@ try{
  const exitBoard=async()=>{const exit=returned.getByRole('button',{name:'Exit Full Screen',exact:true});if(await exit.count())await exit.click()};
  await exitBoard();
  await returned.getByRole('button',{name:'Discover',exact:true}).click();
- await returned.getByRole('button',{name:'Cheese Tray',exact:true}).click();
+ await returned.getByRole('button',{name:/^My Games/}).click();
  await returned.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume shared game',exact:true}).click();
  await returned.locator('.live-board .square').first().waitFor();
  assert.equal(await returned.locator('.live-board .square').nth(5).getAttribute('aria-pressed'),'true');
@@ -305,7 +307,8 @@ try{
  await returned.getByText('Movie night complete. Your card and marks remain in Your saved games on this device.').waitFor();
  assert.equal(await returned.locator('.live-board .square').first().isDisabled(),true,'Completed room remains reviewable and read-only');
  await exitBoard();
- await returned.getByRole('button',{name:'Cheese Tray',exact:true}).click();assert.ok(await returned.getByRole('button',{name:'Review shared game',exact:true}).isVisible());
+ await returned.getByRole('button',{name:'Discover',exact:true}).click();
+ await returned.getByRole('button',{name:/^My Games/}).click();assert.ok(await returned.getByRole('button',{name:'Review shared game',exact:true}).isVisible());
  await returned.close();
  console.log('Verified rapid taps, undo, host-only controls, end-game confirmation and completed shared-game history.');
  console.log('Verified mobile new-window recovery, cached offline card/marks, immediate reconnect, reload and unfinished-game history without rejoining.');

@@ -1,0 +1,10 @@
+.view-discover .my-games-link {
+ display: block;
+ width: 100%;
+ min-height: 48px;
+ margin-bottom: 12px;
+ font-size: 1.05rem;
+}
+.my-games-link span {
+ font-weight: 500;
+}

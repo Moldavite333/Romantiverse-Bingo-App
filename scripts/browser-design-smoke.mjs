@@ -124,7 +124,25 @@ try{
   await page.getByRole('button',{name:'How to Play',exact:true}).click();await check('rules',true);
   await page.getByRole('button',{name:'Cheese Tray',exact:true}).click();await check('history',true);
   await page.getByRole('button',{name:'My Card',exact:true}).click();await exitScreen();await page.getByRole('button',{name:'Finish & Save Results',exact:true}).click();
-  await check('results',true);assert.deepEqual(errors,[]);
+  await check('results',true);
+  if(width===390){
+   await page.getByRole('button',{name:'Discover',exact:true}).click();
+   assert.equal(await page.getByRole('region',{name:'Saved games'}).count(),0,'Discover keeps cards behind My Games');
+   for(const title of ['First unsaved movie','Second unsaved movie']){
+    await page.getByRole('textbox',{name:'Custom movie title'}).fill(title);
+    await page.getByRole('button',{name:'Create Card',exact:true}).click();
+    await page.locator('.game-table.board-screen').waitFor();
+    if(title==='First unsaved movie')await page.locator('.board-screen .square').first().click();
+    await exitScreen();
+    await page.getByRole('button',{name:'Discover',exact:true}).click();
+   }
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.getByRole('button',{name:/^My Games/}).click();
+   const previous=page.getByRole('article').filter({hasText:'First unsaved movie'});
+   await previous.getByRole('button',{name:'Resume card',exact:true}).click();
+   assert.equal(await page.locator('.game-table .square').first().getAttribute('aria-pressed'),'true');
+  }
+  assert.deepEqual(errors,[]);
   results.push({width,height,checked:['discovery','selection','setup','game','marked','bingo','workshop','multiplayer-setup','rules','history','results'],contrast:{primary:primaryContrast,mode:modeContrast,square:squareContrast,marked:markedContrast,win:winContrast},browserErrors:0});
   console.log(`Whole-game visual and interaction QA passed at ${width}×${height}.`);await context.close();
  }
