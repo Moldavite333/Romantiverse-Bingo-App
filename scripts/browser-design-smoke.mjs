@@ -45,6 +45,21 @@ try{
   const modeContrast=await contrast('.mode.chosen');
   await page.getByRole('button',{name:'Play This Movie'}).first().click();
   await page.locator('.game-table.board-screen').waitFor();
+  const fullscreenSave=page.locator('.board-screen').getByRole('button',{name:'Save Game',exact:true});
+  assert.ok(await fullscreenSave.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   return rect.top>=0&&rect.bottom<=innerHeight&&rect.height>=44;
+  }),'Save Game is a visible fullscreen tap target');
+  if(width===390){
+   const square=page.locator('.board-screen .square').first();
+   await square.click();
+   await fullscreenSave.click();
+   await page.getByRole('dialog',{name:'Game saved'}).waitFor();
+   await page.getByRole('button',{name:'Keep Private'}).click();
+   assert.equal(await square.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('romantiverse-v2')).marked.includes(0)),true);
+   await square.click();
+  }
   const exitScreen=async()=>{const exit=page.getByRole('button',{name:'Exit Full Screen',exact:true});if(await exit.count())await exit.click()};
   await exitScreen();
   if(await page.locator('.toast button').count())await page.locator('.toast button').click();
@@ -64,6 +79,13 @@ try{
    await page.locator('.board-screen').waitFor();
    const fit=await page.locator('.board-screen .square').evaluateAll(xs=>xs.every(x=>{const r=x.getBoundingClientRect(),label=x.querySelector('.square-label');return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&label.scrollHeight<=label.clientHeight+1}));
    assert.ok(fit,'All 25 tiles and labels fit the laptop screen');
+   if(width===1280){
+    await page.waitForFunction(()=>document.fullscreenElement?.matches('.game-table'));
+    await fullscreenSave.click();
+    await page.getByRole('dialog',{name:'Game saved'}).waitFor();
+    await page.getByRole('button',{name:'Keep Private'}).click();
+    assert.equal(await page.evaluate(()=>document.fullscreenElement?.matches('.game-table')),true);
+   }
    await page.screenshot({path:out+'/full-screen-'+width+'.png',animations:'disabled'});
    await page.locator('.board .square').first().click();
    assert.equal(await page.locator('.board .square').first().getAttribute('aria-pressed'),'true');

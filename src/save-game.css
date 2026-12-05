@@ -1,0 +1,59 @@
+.save-game {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 4px 12px;
+ flex: none;
+ margin-block: 4px;
+}
+.save-game button {
+ min-height: 44px;
+}
+.save-game > [role="status"] {
+ color: #334737;
+ font-size: .85rem;
+ line-height: 1.25;
+}
+.board-screen .save-game {
+ position: sticky;
+ top: 0;
+ z-index: 1;
+ margin: 0;
+ background: var(--rom-cream);
+}
+.save-game-dialog {
+ position: fixed;
+ inset: 0;
+ margin: auto;
+ width: min(28rem, calc(100% - 24px));
+ max-height: calc(100dvh - 24px);
+ overflow: auto;
+ border: 1px solid #cbb98d;
+ border-radius: 8px;
+ padding: 20px;
+ background: #fff9e9;
+ color: #29392c;
+}
+.save-game-dialog::backdrop {
+ background: #14241bb3;
+}
+.save-game-dialog form {
+ display: grid;
+ gap: 8px;
+}
+.save-game-dialog :is(h2, p) {
+ margin: 0;
+}
+.save-game-dialog input {
+ min-height: 44px;
+}
+.save-game-dialog [role="alert"] {
+ color: #802332;
+}
+.save-game-actions {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: flex-end;
+ gap: 8px;
+ margin-top: 8px;
+}

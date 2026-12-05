@@ -16,6 +16,7 @@ export default function BoardScreenButton({openOnStart=false}){
    else if(enteredNative)setActive(false);
   };
   const key=e=>{
+   if(table.querySelector('dialog[open]'))return;
    if(e.key==='Escape'){e.preventDefault();close()}
    if(e.key==='Tab'){
     const items=[...table.querySelectorAll('button:not(:disabled)')].filter(x=>x.getClientRects().length),first=items[0],last=items.at(-1);
