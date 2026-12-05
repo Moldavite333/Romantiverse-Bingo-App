@@ -60,6 +60,7 @@ function responseFor(body){
  }
  return playerResponse(id);
 }
+const trayClaims=new Map();
 async function contextFor(width,mobile){
  const context=await browser.newContext({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile});
  const page=await context.newPage(),errors=[];
@@ -73,6 +74,14 @@ async function contextFor(width,mobile){
    if(disconnected&&payload.action==='state')return route.abort('internetdisconnected');
    if(payload.action==='mark')await new Promise(resolve=>setTimeout(resolve,150));
    return route.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify(responseFor(payload))});
+  }
+  if(url.endsWith('/rpc/cheese_tray_save')){
+   const payload=route.request().postDataJSON();
+   const key=payload.p_nickname.toLowerCase();
+   const owner=trayClaims.get(key);
+   if(owner&&owner!==payload.p_device)return route.fulfill({status:400,json:{message:'That nickname is taken. Choose another one.'}});
+   trayClaims.set(key,payload.p_device);
+   return route.fulfill({json:{nickname:payload.p_nickname}});
   }
   if(url.includes('bingo-public-posters'))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,movies:[{title:'Autumn Dreams',release_year:2015,season:'Fall',poster_url:poster}]})});
   return route.fulfill({status:200,contentType:'application/json',body:'[]'});
@@ -203,6 +212,28 @@ try{
   assert.ok(await fixture.page.locator('.live-board .square').nth(24).evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),'All rows fit in multiplayer fullscreen');
   await fixture.page.screenshot({path:`artifacts/multiplayer-fullscreen/${name}.png`,animations:'disabled'});
  }
+ for(const [fixture,nickname] of [[host,'Nick'],[guest,'Jenny']]){
+  const save=fixture.page.locator('.board-screen').getByRole('button',{name:'Save Game',exact:true});
+  assert.ok(await save.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   return rect.top>=0&&rect.bottom<=innerHeight&&rect.height>=44;
+  }));
+  await save.click();
+  const dialog=fixture.page.getByRole('dialog',{name:'Game saved'});
+  const field=dialog.getByRole('textbox',{name:'Public Cheese Tray nickname'});
+  assert.equal(await field.inputValue(),nickname);
+  if(fixture===guest){
+   await field.fill('nIcK');
+   await dialog.getByRole('button',{name:'Add to Cheese Tray'}).click();
+   await dialog.getByRole('alert').filter({hasText:'That nickname is taken'}).waitFor();
+   await field.fill(nickname);
+  }
+  await dialog.getByRole('button',{name:'Add to Cheese Tray'}).click();
+  await fixture.page.locator('.board-screen .save-game [role="status"]').filter({hasText:nickname+' added to the Cheese Tray'}).waitFor();
+ }
+ assert.equal(room.status,'playing','Saving a shared card leaves the game running');
+ assert.equal(trayClaims.size,2);
+ assert.notEqual(trayClaims.get('nick'),trayClaims.get('jenny'));
  assert.equal(await host.page.evaluate(()=>Boolean(document.fullscreenElement)),false,'Mobile uses in-page fullscreen');
  assert.equal(await guest.page.evaluate(()=>Boolean(document.fullscreenElement)),false,'Desktop opens in page full screen automatically');
  await host.page.getByRole('button',{name:'Exit Full Screen',exact:true}).click();
