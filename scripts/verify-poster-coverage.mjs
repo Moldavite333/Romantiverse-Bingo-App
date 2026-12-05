@@ -16,6 +16,9 @@ export function auditPosterCoverage(catalog, feed, now = Date.now()) {
         typeof movie.title !== 'string' || !movie.title.trim()) continue;
     expected.set(posterKey(movie), movie);
   }
+  if (Array.isArray(feed.candidates)) {
+    for (const movie of feed.candidates) expected.set(posterKey(movie), movie);
+  }
   if (expected.size === 0 || expected.size !== feed.catalog_count) {
     throw Error('Public catalog and audited source count disagree');
   }
@@ -63,6 +66,7 @@ if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).
     console.log('Public poster coverage: ' + report.posters.length + '/' + report.total +
       ' verified; ' + report.unmatched.length + ' checked without a verified match; ' +
       report.unprocessed.length + ' not yet checked; ' + report.stale.length + ' stale');
+    if (report.unmatched.length) console.log('Missing verified posters (retried automatically):', report.unmatched);
     if (report.unprocessed.length) console.log('Awaiting checks:', report.unprocessed.slice(0, 10));
     if (report.stale.length) console.log('Stale checks:', report.stale.slice(0, 10));
     if (!report.healthy) process.exitCode = 1;

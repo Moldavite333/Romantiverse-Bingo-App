@@ -17,6 +17,9 @@ const now=()=>new Date().toISOString();
 const timeout=(ms:number)=>AbortSignal.timeout(ms);
 const clean=(v:unknown)=>String(v??'').trim().replace(/\s+/g,' ');
 const keyOf=(m:{title:string;release_year:number})=>m.release_year+'|'+m.title;
+const verifiedLookupAliases=new Map([
+  ['2026|Holiday Ever After: A Disney Wish Come True','Holiday Ever After: A Disney World Wish Come True'],
+]);
 const seasonOf=(v:unknown)=>['Christmas','Fall','Horror'].includes(String(v))?String(v):'Unspecified';
 const approved=(value:unknown)=>{
   if(typeof value!=='string')return null;
@@ -121,7 +124,7 @@ async function refresh(){
     const batchDue=due.slice(0,MAX_REFRESH_PER_RUN);
     for(let i=0;i<batchDue.length;i+=8){
       const batch=batchDue.slice(i,i+8);
-      const body={movies:batch.map(m=>({key:keyOf(m),title:m.title,year:m.release_year}))};
+      const body={movies:batch.map(m=>({key:keyOf(m),title:verifiedLookupAliases.get(keyOf(m))??m.title,year:m.release_year}))};
       const response=await fetch(SUPABASE_URL+'/functions/v1/resolve-movie-poster',{
         method:'POST',headers:{apikey:ANON_JWT,Authorization:'Bearer '+ANON_JWT,'Content-Type':'application/json'},
         body:JSON.stringify(body),signal:timeout(100000)
@@ -157,7 +160,8 @@ Deno.serve(async req=>{
     const audit=new URL(req.url).searchParams.get('catalog_check')==='1';
     // The catalog-check endpoint is public-only and intended for the GitHub
     // warmer. Ordinary Android requests remain fast and use the cached feed.
-    const catalogCount=audit?(await catalogCandidates()).length:null;
+    const candidates=audit?await catalogCandidates():null;
+    const catalogCount=candidates?.length??null;
     const rows=await cached();
     // Atomic SQL claim enforces the normal daily refresh or a 15-minute
     // growth-triggered refresh. The caller never receives a service key.
@@ -171,6 +175,7 @@ Deno.serve(async req=>{
       // Checked-but-unmatched titles are not fake posters. Expose only public
       // title/year, checked timestamp and match status, never HQ records.
       response.catalog_count=catalogCount;
+      response.candidates=candidates?.map(({title,release_year})=>({title,release_year}));
       response.checks=rows.map((r:any)=>({
         title:r.title,release_year:r.release_year,checked_at:r.checked_at,
         has_poster:approved(r.poster_url)!==null
