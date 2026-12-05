@@ -152,8 +152,9 @@ try{
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('romantiverse-v2')||'null')?.marked?.includes(0));
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('main.view-discover').waitFor();
- assert.equal(await page.locator('main > [aria-label="Saved games"]:last-child').count(),1);
- await page.getByRole('button',{name:'My Card',exact:true}).click();
+ assert.equal(await page.getByRole('region',{name:'Saved games'}).count(),0);
+ await page.getByRole('button',{name:/^My Games/}).click();
+ await page.getByRole('region',{name:'Saved games'}).getByRole('button',{name:'Resume card',exact:true}).click();
  await page.locator('.board .square').first().waitFor();
  assert.deepEqual(await page.locator('.board .square .square-label').allTextContents(),guestSquares,'Refreshing an invitation must preserve the guest card');
  assert.equal(await page.locator('.board .square').first().getAttribute('aria-pressed'),'true','Guest marks must survive a refresh');
