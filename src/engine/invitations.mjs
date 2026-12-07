@@ -1,7 +1,7 @@
 // Share only public movie identity and game settings. Never share marks, private notes, or another player's squares.
 const SEASONS=new Set(['Christmas','Fall','Horror','Romance','Spring','Summer']);
 const MODES=new Set(['classic','chase','blackout','marathon']);
-const DIFFICULTIES=new Set(['easy','balanced','hard']);
+const DIFFICULTIES=new Set(['easy','balanced','slightly-harder','hard']);
 const clampRatio=n=>Number.isFinite(n)?Math.max(0,Math.min(100,n)):50;
 function encodeBase64Url(text){
  const bytes=new TextEncoder().encode(text);
