@@ -12,6 +12,46 @@
   }
 
   window.clSubmitTrope = (trope, movie) => send('submit_website_trope', {p_trope:trope,p_movie:movie});
+  // A host can opt this browser out across both public subdomains.
+  // Keep submissions working, even when analytics are disabled.
+  const trackingParams = new URLSearchParams(location.search);
+  const requestedTracking = trackingParams.get('cl_tracking');
+  const trackingKey = 'cl_internal_traffic';
+  function trackingCookie() {
+    return document.cookie.split('; ').some(row => row === trackingKey + '=1');
+  }
+  function trackingLocal() {
+    try { return localStorage.getItem(trackingKey) === '1'; } catch { return false; }
+  }
+  if (requestedTracking === 'internal' || requestedTracking === 'public') {
+    const exclude = requestedTracking === 'internal';
+    document.cookie = trackingKey + '=' + (exclude ? '1' : '') +
+      '; Domain=cheeselouisepod.com; Path=/; Secure; SameSite=Lax; Max-Age=' + (exclude ? 365 * 86400 : 0);
+    try {
+      if (exclude) localStorage.setItem(trackingKey, '1');
+      else localStorage.removeItem(trackingKey);
+    } catch {}
+    const url = new URL(location.href);
+    url.searchParams.delete('cl_tracking');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.style.cssText = 'position:fixed;bottom:12px;left:12px;right:12px;z-index:2147483647;padding:12px;background:#193f35;color:white;border-radius:8px;font:14px system-ui;box-shadow:0 2px 8px #0004';
+    const excluded = trackingCookie() || trackingLocal();
+    status.textContent = excluded
+      ? 'Internal mode: this browser is excluded from Cheese Louise analytics.'
+      : exclude ? 'Could not save internal mode. Check browser storage settings.' : 'Internal mode is off for this site.';
+    const close = document.createElement('button');
+    close.type = 'button'; close.textContent = 'Dismiss';
+    close.style.cssText = 'margin-left:12px;color:#193f35;background:white;border:0;padding:6px;border-radius:4px';
+    close.addEventListener('click', () => status.remove());
+    status.append(' ', close);
+    document.body.append(status);
+  }
+  if (trackingCookie() || trackingLocal()) return;
+  // Ignore obvious declared crawlers; this is not comprehensive bot detection.
+  if (/bot\b|crawler|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent || '')) return;
+
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
 
   function cookie(name) {
