@@ -28,7 +28,7 @@
     document.cookie = trackingKey + '=' + (exclude ? '1' : '') +
       '; Domain=cheeselouisepod.com; Path=/; Secure; SameSite=Lax; Max-Age=' + (exclude ? 365 * 86400 : 0);
     try {
-      if (exclude) localStorage.setItem(trackingKey, '1');
+      if (exclude && !trackingCookie()) localStorage.setItem(trackingKey, '1');
       else localStorage.removeItem(trackingKey);
     } catch {}
     const url = new URL(location.href);
