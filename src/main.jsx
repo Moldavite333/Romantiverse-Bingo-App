@@ -253,7 +253,11 @@ const premiereListings=schedule.filter(entry=>{
 const multiplayerCatalog=mergeMovieListings([liveMovies,resolvedMovies,publishedMovies,showMovies,premiereListings]).filter(isLaunchMovie);
 const resolveDiscoverMovie=movie=>multiplayerCatalog.find(entry=>
  entry.release_year===movie.release_year&&entry.title.trim().toLowerCase()===movie.title.trim().toLowerCase())||movie;
-const hqPicks=orderMoviesForBrowsing(mergeMovieListings([showMovies.map(resolveDiscoverMovie)]).filter(isLaunchMovie));
+// HQ returns newest show picks first. Keep release-year sorting for general discovery.
+const hqPicks=mergeMovieListings([showMovies.map(movie=>{
+ const resolved=resolveDiscoverMovie(movie);
+ return movie.season==='Christmas'?{...resolved,season:'Christmas'}:resolved;
+})]).filter(isLaunchMovie);
 const available=orderMoviesForBrowsing(mergeMovieListings([
  (sharedPackage?.movies||[]).map(m=>({...m,kind:'CHEESE LOUISE CURATED'})),
  liveMovies.map(m=>({...m,kind:'REAL MOVIE · SCENES UNVERIFIED'})),
