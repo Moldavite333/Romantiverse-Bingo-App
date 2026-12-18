@@ -1,6 +1,9 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useId,useRef,useState} from 'react';
 import './board-screen.css';
 export default function BoardScreenButton({openOnStart=false}){
+ const optionsId=useId();
+ const optionsButton=useRef(null);
+ const [optionsOpen,setOptionsOpen]=useState(false);
  const button=useRef(null),[active,setActive]=useState(openOnStart),scroll=useRef(0);
  useEffect(()=>{if(openOnStart)setActive(true)},[openOnStart]);
  useLayoutEffect(()=>{
@@ -17,9 +20,15 @@ export default function BoardScreenButton({openOnStart=false}){
   };
   const key=e=>{
    if(table.querySelector('dialog[open]'))return;
-   if(e.key==='Escape'){e.preventDefault();close()}
+   if(e.key==='Escape'){
+    e.preventDefault();
+    if(table.classList.contains('board-options-open')){
+     setOptionsOpen(false);
+     optionsButton.current?.focus();
+    }else close();
+   }
    if(e.key==='Tab'){
-    const items=[...table.querySelectorAll('button:not(:disabled)')].filter(x=>x.getClientRects().length),first=items[0],last=items.at(-1);
+    const items=[...table.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(x=>x.getClientRects().length),first=items[0],last=items.at(-1);
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}
    }
@@ -28,6 +37,26 @@ export default function BoardScreenButton({openOnStart=false}){
   button.current?.focus({preventScroll:true});
   return()=>{table.classList.remove('board-screen');document.body.style.overflow=oldOverflow;document.removeEventListener('keydown',key);document.removeEventListener('fullscreenchange',change);if(document.fullscreenElement===table)document.exitFullscreen().catch(()=>{});window.scrollTo({top:scroll.current,behavior:'instant'});button.current?.focus()};
  },[active]);
+ useLayoutEffect(()=>{
+  const table=button.current?.closest('.game-table,.live-game-table');
+  const panel=table?.querySelector('.game-feel-controls');
+  if(!panel||!active)return;
+  panel.id=optionsId;
+  table.classList.toggle('board-options-open',optionsOpen);
+  const dismiss=event=>{
+   if(event.target instanceof Element&&!event.target.closest('.game-feel-controls,.board-options-toggle')){
+    if(panel.contains(document.activeElement)&&!panel.querySelector('dialog[open]'))optionsButton.current?.focus();
+    setOptionsOpen(false);
+   }
+  };
+  if(optionsOpen)table.addEventListener('pointerdown',dismiss);
+  return()=>{
+   table.removeEventListener('pointerdown',dismiss);
+   table.classList.remove('board-options-open');
+   panel.removeAttribute('id');
+  };
+ },[active,optionsOpen,optionsId]);
+ useEffect(()=>{if(!active)setOptionsOpen(false)},[active]);
  function toggle(){
   const table=button.current.closest('.game-table,.live-game-table');
   if(active){setActive(false);return}
@@ -36,5 +65,8 @@ export default function BoardScreenButton({openOnStart=false}){
   // Use the same edge-to-edge in-page view on phones without those overlays.
   if(window.matchMedia('(min-width:900px)').matches)table.requestFullscreen?.().catch(()=>{});
  }
- return <button ref={button} type="button" className="board-screen-toggle" aria-pressed={active} onClick={toggle}>{active?'Exit Full Screen':'Full Screen Board'}</button>;
+ return <div className="board-screen-buttons">
+  {active&&<button ref={optionsButton} type="button" className="board-options-toggle" aria-expanded={optionsOpen} aria-controls={optionsId} onClick={()=>setOptionsOpen(open=>!open)}>Options</button>}
+  <button ref={button} type="button" className="board-screen-toggle" aria-pressed={active} onClick={toggle}>{active?'Exit Full Screen':'Full Screen Board'}</button>
+ </div>;
 }

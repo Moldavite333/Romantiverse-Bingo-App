@@ -1,26 +1,57 @@
-.board-screen-toggle{margin-left:auto;white-space:nowrap}
-.board-screen .board-screen-toggle{display:block}
-/* A dedicated laptop view: full screen area, with pictures beside labels. */
-:is(.view-play,.view-together) .board-screen:is(.game-table,.live-game-table){position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:4px;border:0;border-radius:0;overflow:hidden;background:var(--rom-cream)}
-:is(.view-play,.view-together) .board-screen .table-heading{margin:0;min-height:40px;flex:none}
-:is(.view-play,.view-together) .board-screen .table-heading>span+span,:is(.view-play,.view-together) .board-screen .card-caption,:is(.view-play,.view-together) .board-screen .card-art-guide{display:none}
-:is(.view-play,.view-together) .board-screen .score-strip{min-height:24px;padding:2px 0;margin:0;flex:none}
-:is(.view-play,.view-together) .board-screen .board{flex:1;min-height:0;grid-template-rows:26px repeat(5,minmax(0,1fr));gap:4px;padding:5px}
-:is(.view-play,.view-together) .board-screen .letter{font-size:22px;padding:0;line-height:26px}
-:is(.view-play,.view-together) .board-screen .board .square{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;padding:3px;gap:5px}
-:is(.view-play,.view-together) .board-screen .board .square-art{width:100%;height:100%;min-height:0;object-fit:contain;aspect-ratio:auto}
-:is(.view-play,.view-together) .board-screen .board .square-label{font-size:clamp(10px,1.05vw,16px);min-height:0;padding:2px;overflow-wrap:normal}
-@media(max-width:899px){
- .board-screen-toggle{min-height:44px;padding:8px;font-size:11px}
- :is(.view-play,.view-together) .table-heading>span+span{display:none}
- :is(.view-play,.view-together) .board-screen:is(.game-table,.live-game-table){padding: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain}
- :is(.view-play,.view-together) .board-screen .table-heading{min-height:44px}
- :is(.view-play,.view-together) .board-screen .board{flex:1 1 0;min-height:320px;gap:3px;padding:3px}
- :is(.view-play,.view-together) .board-screen .board .square{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,7fr) minmax(0,3fr);aspect-ratio:auto;height:100%;padding:2px;gap:2px}
- :is(.view-play,.view-together) .board-screen .board .square-art{object-fit:contain}
- :is(.view-play,.view-together) .board-screen .board .square-label{font-size:9px;line-height:1.1;padding:0;overflow-wrap:anywhere}
+.board-screen-buttons{display:flex;gap:6px;margin-left:auto;align-items:center}
+.board-screen-buttons button{min-height:44px;padding:6px 12px;white-space:nowrap}
+:is(.view-play,.view-together) .board-screen:is(.game-table,.live-game-table){
+ position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;margin:0;
+ padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+ display:flex;flex-direction:column;gap:4px;border:0;border-radius:0;
+ overflow:auto;overscroll-behavior:contain;background:var(--rom-cream)
+}
+:is(.view-play,.view-together) .board-screen .table-heading{
+ position:relative;top:auto;min-height:44px;margin:0;flex:none;justify-content:flex-end
+}
+:is(.view-play,.view-together) .board-screen .card-caption,
+:is(.view-play,.view-together) .board-screen .card-art-guide,
+.board-screen .game-feel-progress,
+.board-screen.live-game-table>.fineprint,.board-screen.live-game-table>.victory,.board-screen.live-game-table>button{display:none}
+.board-screen .score-strip,.board-screen .room-play-progress{flex:none;min-height:20px;margin:0;padding:2px 0}
+.board-screen .room-play-progress{text-align:center;font-size:11px}
+.board-screen .game-feel{padding:0;margin:0;min-height:0}
+.board-screen .game-feel-controls{display:none}
+.board-screen.board-options-open .game-feel-controls{
+ display:flex;position:absolute;z-index:5;top:calc(max(4px,env(safe-area-inset-top)) + 46px);
+ right:max(4px,env(safe-area-inset-right));width:min(290px,calc(100% - 16px));
+ flex-direction:column;align-items:stretch;gap:8px;padding:12px;
+ background:var(--rom-paper);border:1px solid var(--rom-rule);border-radius:6px;
+ box-shadow:0 6px 22px #17282038
+}
+.board-screen .game-feel-controls .save-game{margin:0;display:grid;gap:4px}
+.board-screen .game-feel-controls button,.board-screen .game-feel-volume{min-height:44px}
+.board-screen .game-feel-volume{display:flex;align-items:center;gap:8px}
+.board-screen .game-feel-volume input{min-width:0;flex:1}
+:is(.view-play,.view-together) .board-screen .board{
+ flex:none;align-self:center;
+ width:min(100%,max(300px,calc(100dvh - 200px)));
+ height:min(max(350px,calc(100dvh - 78px)),calc(100vw + 140px));
+ min-height:0;margin:auto 0;grid-template-rows:22px repeat(5,minmax(0,1fr));
+ gap:4px;padding:4px
+}
+:is(.view-play,.view-together) .board-screen .letter{font-size:20px;padding:0;line-height:22px}
+:is(.view-play,.view-together) .board-screen .board .square{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ align-items:center;min-height:0;aspect-ratio:auto;height:100%;padding:2px;gap:2px
+}
+:is(.view-play,.view-together) .board-screen .board .square-art{
+ display:block;width:100%;max-width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:contain
+}
+:is(.view-play,.view-together) .board-screen .board .square-label{
+ min-height:2.2em;padding:0 1px;font-size:clamp(9px,1.2vw,14px);
+ line-height:1.1;overflow-wrap:anywhere
+}
+@media(max-width:480px){
+ :is(.view-play,.view-together) .board-screen .board{gap:3px}
+ .board-screen-buttons button{font-size:12px}
 }
 
-.board-screen.live-game-table>.fineprint,.board-screen.live-game-table>.victory,.board-screen.live-game-table>button{display:none}
-.board-screen .room-play-progress{flex:none;margin:0;padding:3px;font-size:10px;line-height:1.3}
-.board-screen .live-board{margin:0}
+.game-feel-controls .save-game{margin:0}
+.game-feel-controls .save-game>button{background:#f9cd54;color:#252115;border:2px solid #75510c;font-weight:800}
+.game-feel-controls .save-game>button:enabled:hover{background:#ffe08b}
