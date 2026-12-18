@@ -62,3 +62,20 @@
   min-height:0;font-size:9px
  }
 }
+
+/* Give wide displays the same large square artwork as the regular board. */
+@media(min-width:900px){
+ :is(.view-play,.view-together) .board-screen .table-heading{
+  position:sticky;top:0;z-index:4;background:var(--rom-cream)
+ }
+ :is(.view-play,.view-together) .board-screen .board{
+  width:100%;height:auto;margin:0 auto;grid-template-rows:22px repeat(5,auto)
+ }
+ :is(.view-play,.view-together) .board-screen .board .square{
+  height:auto;grid-template-rows:auto 1fr;align-content:start
+ }
+ :is(.view-play,.view-together) .board-screen .board .square-art{
+  height:auto;aspect-ratio:1;object-fit:contain
+ }
+ .board-screen.board-options-open .game-feel-controls{position:fixed}
+}
