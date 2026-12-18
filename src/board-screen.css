@@ -30,8 +30,8 @@
 .board-screen .game-feel-volume input{min-width:0;flex:1}
 :is(.view-play,.view-together) .board-screen .board{
  flex:none;align-self:center;
- width:min(100%,max(300px,calc(100dvh - 200px)));
- height:min(max(350px,calc(100dvh - 78px)),calc(100vw + 140px));
+ width:min(100%,max(320px,calc(100dvh - 55px)));
+ height:min(max(250px,calc(100dvh - 92px)),calc(100vw + 125px));
  min-height:0;margin:auto 0;grid-template-rows:22px repeat(5,minmax(0,1fr));
  gap:4px;padding:4px
 }
@@ -55,3 +55,10 @@
 .game-feel-controls .save-game{margin:0}
 .game-feel-controls .save-game>button{background:#f9cd54;color:#252115;border:2px solid #75510c;font-weight:800}
 .game-feel-controls .save-game>button:enabled:hover{background:#ffe08b}
+
+@media(max-height:480px) and (orientation:landscape){
+ :is(.view-play,.view-together) .board-screen .board{width:min(100%,720px)}
+ :is(.view-play,.view-together) .board-screen .board .square-label{
+  min-height:0;font-size:9px
+ }
+}
