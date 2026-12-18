@@ -243,6 +243,7 @@ try{
  assert.equal(await guest.page.getByRole('button',{name:'Finish Movie (host only)',exact:true}).count(),0,'Guests must not see host-only end controls');
  await host.page.getByRole('button',{name:'Full Screen Board',exact:true}).click();
  await host.page.locator('.live-game-table.board-screen').waitFor();
+ await host.page.getByRole('button',{name:'Options',exact:true}).click();
  await host.page.getByRole('button',{name:'Sound off',exact:true}).click();
  await host.page.getByRole('button',{name:'Sound on',exact:true}).waitFor();
  for(const index of [0,1,2,3,4])await host.page.locator('.live-board .square').nth(index).click();

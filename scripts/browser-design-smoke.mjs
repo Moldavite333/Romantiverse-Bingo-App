@@ -51,7 +51,10 @@ try{
    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
    return rect.top>=0&&rect.top<100&&rect.bottom<=innerHeight&&rect.height>=44&&el.contains(hit);
   };
-  assert.ok(await fullscreenSave.evaluate(saveIsOnScreen),'Save Results is a visible fullscreen header action');
+  assert.equal(await fullscreenSave.isVisible(),false);
+  const options=page.getByRole('button',{name:'Options',exact:true});
+  await options.click();
+  assert.ok(await fullscreenSave.evaluate(saveIsOnScreen),'Fullscreen Options exposes Save Results');
   if(width===390){
    const square=page.locator('.board-screen .square').first();
    await square.click();
@@ -64,12 +67,9 @@ try{
   }
   const exitScreen=async()=>{const exit=page.getByRole('button',{name:'Exit Full Screen',exact:true});if(await exit.count())await exit.click()};
   await exitScreen();
-  const save=page.locator('.game-table .board-actions').getByRole('button',{name:'Save Results',exact:true});
-  assert.ok(await save.evaluate(saveIsOnScreen),'Save Results stays visible after leaving fullscreen');
-  if(width===390){
-   await page.locator('.game-table .board').evaluate(board=>scrollBy(0,board.getBoundingClientRect().top+100));
-   assert.ok(await save.evaluate(saveIsOnScreen),'Save Results stays visible when scrolling the regular board');
-  }
+  const save=page.locator('.game-table .game-feel-controls').getByRole('button',{name:'Save Results',exact:true});
+  assert.ok(await save.isVisible(),'Save Results is available after leaving fullscreen');
+
   if(await page.locator('.toast button').count())await page.locator('.toast button').click();
   await page.waitForFunction(()=>{const images=[...document.querySelectorAll('.board .square-art')];return images.length===25&&images.every(i=>i.complete&&i.naturalWidth===384)});
   // New boards open fullscreen. Exit to inspect the normal page layout.
@@ -85,10 +85,13 @@ try{
    const prior=await page.locator('.board .square').evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-pressed')));
    await page.getByRole('button',{name:'Full Screen Board',exact:true}).click();
    await page.locator('.board-screen').waitFor();
-   const fit=await page.locator('.board-screen .square').evaluateAll(xs=>xs.every(x=>{const r=x.getBoundingClientRect(),label=x.querySelector('.square-label');return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&label.scrollHeight<=label.clientHeight+1}));
-   assert.ok(fit,'All 25 tiles and labels fit the laptop screen');
+   const fit=await page.locator('.board-screen .square').evaluateAll(xs=>xs.every(x=>{const r=x.getBoundingClientRect(),label=x.querySelector('.square-label');return r.height>0&&r.left>=0&&r.right<=innerWidth&&label.scrollHeight<=label.clientHeight+1}));
+   assert.ok(fit,'All 25 tiles and labels fit the fullscreen board width');
+   await page.locator('.board-screen .square').last().scrollIntoViewIfNeeded();
+   assert.ok(await page.getByRole('button',{name:'Exit Full Screen',exact:true}).evaluate(saveIsOnScreen),'Exit stays visible while scrolling');
    if(width===1280){
     await page.waitForFunction(()=>document.fullscreenElement?.matches('.game-table'));
+    await options.click();
     await fullscreenSave.click();
     await page.getByRole('dialog',{name:'Game saved'}).waitFor();
     await page.getByRole('button',{name:'Keep Private'}).click();

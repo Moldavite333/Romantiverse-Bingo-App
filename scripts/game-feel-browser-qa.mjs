@@ -63,6 +63,7 @@ try{
     await page.screenshot({path:`${out}/${width}-fullscreen-fitted.png`,animations:'disabled'});
    }
    const saved=await stored();
+   await page.getByRole('button',{name:'Options',exact:true}).click();
    for(let replay=0;replay<2;replay++){
     const samples=await page.evaluate(()=>window.audioSamples);
     await page.getByRole('button',{name:'Replay reveal',exact:true}).click();
@@ -74,6 +75,7 @@ try{
      await page.screenshot({path:`${out}/${width}-fullscreen-replay.png`,animations:'allow'});
     }
    }
+   await page.getByRole('button',{name:'Options',exact:true}).click();
    await page.getByRole('button',{name:'Exit Full Screen',exact:true}).click();
    await page.waitForFunction(()=>!document.fullscreenElement);
   }
@@ -97,10 +99,10 @@ try{
  // Route the audio request directly so an installed worker cannot serve its precache.
  const fallback=await browser.newPage({serviceWorkers:'block'});await fallback.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));await fallback.route('**/audio/*',r=>r.fulfill({status:404}));
  await fallback.addInitScript(game=>{window.fallbackNotes=0;const create=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){const n=create.call(this),start=n.start.bind(n);n.start=(...a)=>{window.fallbackNotes++;return start(...a)};return n};localStorage.setItem('romantiverse-v2',JSON.stringify(game))},{movie,card,free:true,mode:'classic',marked:[12]});
- await fallback.goto(origin);await fallback.getByRole('button',{name:'My Card',exact:true}).click();await fallback.getByRole('button',{name:'Sound off',exact:true}).click();await fallback.waitForFunction(()=>window.fallbackNotes>=2);await fallback.close();
+ await fallback.goto(origin);await fallback.getByRole('button',{name:'My Card',exact:true}).click();await fallback.getByRole('button',{name:'Options',exact:true}).click();await fallback.getByRole('button',{name:'Sound off',exact:true}).click();await fallback.waitForFunction(()=>window.fallbackNotes>=2);await fallback.close();
  const page=await browser.newPage();await page.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));
  await page.addInitScript(game=>{window.AudioContext=undefined;window.webkitAudioContext=undefined;localStorage.setItem('romantiverse-v2',JSON.stringify(game))},{movie,card,free:true,mode:'classic',marked:[12]});
- await page.goto(origin);await page.getByRole('button',{name:'My Card',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Sound unavailable',exact:true}).isDisabled(),true);
+ await page.goto(origin);await page.getByRole('button',{name:'My Card',exact:true}).click();await page.getByRole('button',{name:'Options',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Sound unavailable',exact:true}).isDisabled(),true);
  await page.locator('.board .square').nth(0).click();assert.equal(await page.locator('.board .square').nth(0).getAttribute('aria-pressed'),'true');await page.close();
  await writeFile(`${out}/report.json`,JSON.stringify({origin,results,unsupportedAudioStillPlayable:true,unavailableRecordingsFallback:true},null,2)+'\n');
  console.log('Game feel: five viewports passed opt-in real Web Audio, no autoplay, confirmed win cues, mute/persistence, reduced motion, unchanged cards and unavailable-audio fallback.');
