@@ -79,3 +79,21 @@
  }
  .board-screen.board-options-open .game-feel-controls{position:fixed}
 }
+
+/* Keep the route back to room controls in reach while scrolling any shared card. */
+.view-together .live-game-table > .board-actions{
+ position:sticky;top:0;z-index:4;background:var(--rom-cream);padding:4px 0;
+}
+.view-together .board-screen.live-game-table > .board-actions{
+ position:sticky;top:0;padding:0;
+}
+.board-screen-buttons.has-room-return{width:100%;margin-left:0;gap:6px;min-width:0}
+.board-screen-buttons .board-room-return{
+ margin-right:auto;background:var(--rom-deep);color:var(--rom-paper);border:1px solid var(--rom-deep);
+ font-weight:800;white-space:normal;text-align:left;line-height:1.15;min-width:0;
+}
+.board-screen-buttons .board-room-return:hover{background:#285548;color:#fff}
+@media(max-width:480px){
+ .board-screen-buttons.has-room-return{gap:4px}
+ .board-screen-buttons.has-room-return button{font-size:11px;padding:6px 7px}
+}

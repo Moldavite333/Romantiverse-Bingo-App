@@ -245,7 +245,19 @@ try{
  assert.equal(await guest.page.evaluate(()=>Boolean(document.fullscreenElement)),false,'Desktop opens in page full screen automatically');
  await host.page.getByRole('button',{name:'Exit Full Screen',exact:true}).click();
  assert.equal(await guest.page.locator('.board-screen').count(),1,'Host exit does not close guest fullscreen');
- await guest.page.getByRole('button',{name:'Exit Full Screen',exact:true}).click();
+ // Returning to Play Together from the bottom of a wide fullscreen board must not leave the room.
+ const beforeReturn=await guest.page.locator('.live-board .square[aria-pressed="true"]').count();
+ await guest.page.locator('.live-board .square').last().scrollIntoViewIfNeeded();
+ const back=guest.page.getByRole('button',{name:'Back to Play Together'});
+ assert.ok(await back.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'Room return stays visible at the bottom of the fullscreen board');
+ await back.click();
+ await guest.page.waitForFunction(()=>!document.querySelector('.board-screen')&&window.scrollY<5);
+ assert.equal(await guest.page.locator('.live-board .square[aria-pressed="true"]').count(),beforeReturn);
+ await guest.page.locator('.live-board .square').last().scrollIntoViewIfNeeded();
+ assert.ok(await back.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'Room return stays visible on the regular board as well');
+ await back.click();
+ await guest.page.waitForFunction(()=>window.scrollY<5);
+ assert.equal(room.status,'playing','Returning to Play Together does not leave the game');
  assert.equal(await guest.page.getByRole('button',{name:'Finish Movie (host only)',exact:true}).count(),0,'Guests must not see host-only end controls');
  await host.page.getByRole('button',{name:'Full Screen Board',exact:true}).click();
  await host.page.locator('.live-game-table.board-screen').waitFor();
@@ -264,6 +276,12 @@ try{
  assert.match(await host.page.locator('.multiplayer .victory').innerText(),/BINGO!/);
  assert.match(await host.page.locator('.multiplayer .victory').innerText(),/1 completed line/);
  assert.equal(await guest.page.locator('.live-board.winner').count(),0,'Host wins must not mark guest card');
+ const hostBack=host.page.getByRole('button',{name:'Back to Play Together'});
+ await host.page.locator('.live-board .square').last().scrollIntoViewIfNeeded();
+ assert.ok(await hostBack.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'Mobile room return stays visible while scrolling');
+ await hostBack.click();
+ await host.page.waitForFunction(()=>window.scrollY<5);
+ assert.equal(await host.page.locator('.live-board .square.in-line').count(),5,'Returning to the room preserves the winning marks');
  await host.page.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await host.page.locator('.live-board.winner').evaluate(el=>getComputedStyle(el).animationName),'none');
  assert.equal(await host.page.locator('.live-board .square.marked').first().evaluate(el=>getComputedStyle(el).animationName),'none');

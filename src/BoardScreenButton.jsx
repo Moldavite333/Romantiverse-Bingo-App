@@ -1,6 +1,6 @@
 import React,{useEffect,useLayoutEffect,useId,useRef,useState} from 'react';
 import './board-screen.css';
-export default function BoardScreenButton({openOnStart=false}){
+export default function BoardScreenButton({openOnStart=false,backTargetId}){
  const optionsId=useId();
  const optionsButton=useRef(null);
  const [optionsOpen,setOptionsOpen]=useState(false);
@@ -65,7 +65,19 @@ export default function BoardScreenButton({openOnStart=false}){
   // Use the same edge-to-edge in-page view on phones without those overlays.
   if(window.matchMedia('(min-width:900px)').matches)table.requestFullscreen?.().catch(()=>{});
  }
- return <div className="board-screen-buttons">
+ function backToRoom(){
+  const table=button.current?.closest('.live-game-table');
+  setOptionsOpen(false);
+  setActive(false);
+  const leaving=document.fullscreenElement===table&&table?document.exitFullscreen().catch(()=>{}):Promise.resolve();
+  // Restore navigation after the fullscreen cleanup has restored its old scroll position.
+  leaving.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   document.getElementById(backTargetId)?.focus({preventScroll:true});
+   window.scrollTo({top:0,behavior:'instant'});
+  })));
+ }
+ return <div className={'board-screen-buttons'+(backTargetId?' has-room-return':'')}>
+  {backTargetId&&<button type="button" className="board-room-return" onClick={backToRoom}>← Back to Play Together</button>}
   {active&&<button ref={optionsButton} type="button" className="board-options-toggle" aria-expanded={optionsOpen} aria-controls={optionsId} onClick={()=>setOptionsOpen(open=>!open)}>Options</button>}
   <button ref={button} type="button" className="board-screen-toggle" aria-pressed={active} onClick={toggle}>{active?'Exit Full Screen':'Full Screen Board'}</button>
  </div>;
