@@ -175,11 +175,11 @@
     "asset": "illustrations/coincidence.webp",
     "scene": "Two characters accidentally collect the same cafe order at the same moment, both reaching for one cup and recognizing each other; counter view.",
     "reviewed": true,
-    "sourceSha256": "b140703f1aa8f6188242818a076e9748eb3e6734c53e6ddfb3688d2c8ba92101",
-    "assetSha256": "728279879117ad9af02df38a9361fc738830d5f6bb8ac8fb46a40fa998ed67d5",
+    "sourceSha256": "febdaca62cba3daae4a782cc61ad0494ab1849fe50c6fbade1570c04d4e628d0",
+    "assetSha256": "bc730e2bb6d0b1232412164f57ee97878cb3a1000227db2b9cdd3f35f45d805c",
     "generated": true,
     "detailAsset": "illustrations/detail/coincidence.webp",
-    "detailSha256": "0e14c88bdc03ad7f637682d9b4740c415283e21407849975438414124d471aa8"
+    "detailSha256": "b33fa6b79acfa23fecd3050083420230a930b1b617626293b0ab79ed6392b036"
   },
   {
     "id": "rival",

@@ -58,6 +58,7 @@ try{
   if(width===390){
    const square=page.locator('.board-screen .square').first();
    await square.click();
+   await options.click();
    await fullscreenSave.click();
    await page.getByRole('dialog',{name:'Game saved'}).waitFor();
    await page.getByRole('button',{name:'Keep Private'}).click();
