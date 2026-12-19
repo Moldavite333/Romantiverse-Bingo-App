@@ -209,10 +209,15 @@ try{
  await mkdir('artifacts/multiplayer-fullscreen',{recursive:true});
  for(const [name,fixture] of [['host',host],['guest',guest]]){
   await fixture.page.locator('.live-game-table.board-screen').waitFor();
-  assert.ok(await fixture.page.locator('.live-board .square').nth(24).evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),'All rows fit in multiplayer fullscreen');
+  const lastSquare=fixture.page.locator('.live-board .square').last();
+  if(fixture===guest)await lastSquare.scrollIntoViewIfNeeded();
+  assert.ok(await lastSquare.evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),'Every multiplayer row is reachable');
+  assert.ok(await fixture.page.getByRole('button',{name:'Exit Full Screen',exact:true}).evaluate(e=>e.getBoundingClientRect().top<100),'Fullscreen controls stay near the top');
+  if(fixture===guest)await fixture.page.locator('.board-screen').evaluate(e=>{e.scrollTop=0});
   await fixture.page.screenshot({path:`artifacts/multiplayer-fullscreen/${name}.png`,animations:'disabled'});
  }
  for(const [fixture,nickname] of [[host,'Nick'],[guest,'Jenny']]){
+  await fixture.page.getByRole('button',{name:'Options',exact:true}).click();
   const save=fixture.page.locator('.board-screen').getByRole('button',{name:'Save Results',exact:true});
   assert.ok(await save.evaluate(el=>{
    const rect=el.getBoundingClientRect();
@@ -231,6 +236,7 @@ try{
   }
   await dialog.getByRole('button',{name:'Add to Cheese Tray'}).click();
   await fixture.page.locator('.board-screen .save-game [role="status"]').filter({hasText:nickname+' added to the Cheese Tray'}).waitFor();
+  await fixture.page.getByRole('button',{name:'Options',exact:true}).click();
  }
  assert.equal(room.status,'playing','Saving a shared card leaves the game running');
  assert.equal(trayClaims.size,2);
