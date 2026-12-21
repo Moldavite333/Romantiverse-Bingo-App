@@ -21,7 +21,12 @@ const verifiedLookupAliases=new Map([
   ['2026|Holiday Ever After: A Disney Wish Come True','Holiday Ever After: A Disney World Wish Come True'],
 ]);
 const seasonOf=(v:unknown)=>['Christmas','Fall','Horror'].includes(String(v))?String(v):'Unspecified';
+const lifetimePoster=(value:unknown)=>{
+  if(typeof value!=='string')return null;
+  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.hostname==='cropper.watch.aetnd.com'&&/^\/cdn\.watch\.aetnd\.com\/sites\/5\/20\d{2}\/(?:0[1-9]|1[0-2])\/[A-Za-z0-9_.-]+\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname)&&!u.hash&&(!u.search||(/^\?w=\d{3,4}$/.test(u.search)&&Number(u.searchParams.get('w'))>=100&&Number(u.searchParams.get('w'))<=3000))?u.href:null;}catch{return null;}
+};
 const approved=(value:unknown)=>{
+  const official=lifetimePoster(value);if(official)return official;
   if(typeof value!=='string')return null;
   try{
     const u=new URL(value);
@@ -69,13 +74,14 @@ async function catalogCandidates(){
   const data=await response.json();
   if(data?.version!==1||!Array.isArray(data.movies)||data.movies.length>MAX_CATALOG_MOVIES)throw Error('Invalid public Bingo catalog');
   const seen=new Set<string>();
-  const candidates:{title:string;release_year:number;season:string}[]=[];
+  const candidates:{title:string;release_year:number;season:string;official_poster?:string}[]=[];
   for(const item of data.movies){
     const title=clean(item?.title),release_year=item?.release_year;
     if(item?.is_demo===true||!title||title.length>250||!Number.isInteger(release_year)||release_year<1900||release_year>2100)continue;
     const key=release_year+'|'+title.toLowerCase();
     if(seen.has(key))continue;
-    seen.add(key);candidates.push({title,release_year,season:seasonOf(item.season)});
+    const official=item.network==='Lifetime'&&item.poster_source==='catalog_public'&&/^https:\/\/www\.mylifetime\.com\/movies\/[a-z0-9-]+$/.test(String(item.poster_source_url))?lifetimePoster(item.poster_url):null;
+    seen.add(key);candidates.push({title,release_year,season:seasonOf(item.season),...(official?{official_poster:official}:{})});
   }
   if(!candidates.length)throw Error('Public Bingo catalog has no eligible titles');
   // Discover also shows current Hallmark premieres from this public schedule.
@@ -86,7 +92,7 @@ async function catalogCandidates(){
     const episodes=await schedule.json();
     if(!Array.isArray(episodes))throw Error('Invalid Hallmark schedule');
     const today=Date.parse(new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
-    const premieres=[];
+    const premieres:{title:string;release_year:number;season:string;official_poster?:string}[]=[];
     for(const entry of episodes){
       const title=typeof entry?.name==='string'?clean(entry.name):'';
       if(!title||title.length>250||typeof entry.airdate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.airdate))continue;
@@ -114,6 +120,17 @@ async function refresh(){
       const row:any=byKey.get(keyOf(movie));return row&&row.season!==movie.season;
     }).map(movie=>({...byKey.get(keyOf(movie)),season:movie.season}));
     if(seasonChanges.length)await service('bingo_poster_cache?on_conflict=title,release_year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(seasonChanges)});
+    // Official Lifetime key art verified by the catalog editor is a fallback
+    // to provider matching, without changing existing valid TMDB artwork.
+    const officialRows=candidates.filter(movie=>{
+      const row:any=byKey.get(keyOf(movie));
+      return movie.official_poster&&(!approved(row?.poster_url)||
+        (lifetimePoster(row?.poster_url)&&(row.poster_url!==movie.official_poster||!row.checked_at||Date.now()-Date.parse(row.checked_at)>7*86400000)));
+    }).map(movie=>({title:movie.title,release_year:movie.release_year,season:movie.season,poster_url:movie.official_poster,poster_source:null,match_score:100,checked_at:now()}));
+    if(officialRows.length){
+      await service('bingo_poster_cache?on_conflict=title,release_year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(officialRows)});
+      for(const row of officialRows)byKey.set(keyOf(row),row);
+    }
     const due=candidates.filter(movie=>{
       const row:any=byKey.get(keyOf(movie));
       if(!row?.checked_at)return true;
@@ -135,11 +152,12 @@ async function refresh(){
       const byResolved=new Map(resolved.results.map((r:any)=>[String(r?.key),r]));
       const rows=batch.map(movie=>{
         const r:any=byResolved.get(keyOf(movie));
-        const poster=r?.verified===true&&Number(r?.matched_year)===movie.release_year?approved(r.poster_url):null;
+        const resolvedPoster=r?.verified===true&&Number(r?.matched_year)===movie.release_year?approved(r.poster_url):null;
+        const poster=resolvedPoster||movie.official_poster||null;
         if(poster)matched++;
         return {title:movie.title,release_year:movie.release_year,season:movie.season,poster_url:poster,
-          poster_source:poster&&r?.poster_source==='tmdb'?'tmdb':null,
-          match_score:Number.isInteger(r?.match_score)?Math.min(100,Math.max(0,r.match_score)):null,checked_at:now()};
+          poster_source:resolvedPoster&&!lifetimePoster(resolvedPoster)&&r?.poster_source==='tmdb'?'tmdb':null,
+          match_score:poster&&lifetimePoster(poster)?100:Number.isInteger(r?.match_score)?Math.min(100,Math.max(0,r.match_score)):null,checked_at:now()};
       });
       await service('bingo_poster_cache?on_conflict=title,release_year',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
     }
@@ -168,7 +186,7 @@ Deno.serve(async req=>{
     if(await claim(catalogCount))EdgeRuntime.waitUntil(refresh());
     const movies=rows.filter((r:any)=>approved(r.poster_url)).map((r:any)=>({
       title:r.title,release_year:r.release_year,season:seasonOf(r.season),poster_url:approved(r.poster_url),
-      poster_source:r.poster_source,match_score:r.match_score
+      poster_source:lifetimePoster(r.poster_url)?'lifetime_official':r.poster_source,match_score:r.match_score
     }));
     const response:any={version:1,movies};
     if(audit){
