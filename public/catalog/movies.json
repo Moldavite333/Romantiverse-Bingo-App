@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-12-20",
   "source": "Editorial title listings; release years, distributors and seasons require independent verification. No inferred scene evidence.",
   "movies": [
     {
@@ -261,6 +261,32 @@
       "network": "Hallmark Channel"
     },
     {
+      "id": "editorial-a-firefighter-s-christmas-calendar-2026",
+      "title": "A Firefighter’s Christmas Calendar",
+      "release_year": 2026,
+      "release_date": "2026-11-29",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [
+          "career_choice"
+        ],
+        "event": [
+          "christmas",
+          "fundraiser"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "wikidata-q109833543",
       "title": "A Glenbrooke Christmas",
       "release_year": 2020,
@@ -406,6 +432,29 @@
       "facts_status": "title_only_unverified"
     },
     {
+      "id": "editorial-a-royal-stables-christmas-2026",
+      "title": "A Royal Stables Christmas",
+      "release_year": 2026,
+      "release_date": "2026-11-12",
+      "season": "Christmas",
+      "network": "UPtv",
+      "source_url": "https://uptv.com/christmas/uptv-christmas-movie-schedule-2026.pdf",
+      "source_name": "UPtv official 2026 Christmas premiere calendar",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "editorial-a-runaway-bride-for-christmas-2025",
       "title": "A Runaway Bride For Christmas",
       "release_year": 2025,
@@ -457,6 +506,29 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime official movie page",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-a-very-merry-detour-2026",
+      "title": "A Very Merry Detour",
+      "release_year": 2026,
+      "release_date": "2026-12-12",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [
+          "hometown"
+        ],
+        "relationship": [],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -645,6 +717,57 @@
       "is_demo": false
     },
     {
+      "id": "editorial-checking-inn-for-christmas-2026",
+      "title": "Checking Inn for Christmas",
+      "release_year": 2026,
+      "release_date": "2026-11-28",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [],
+        "relationship": [],
+        "conflict": [
+          "career_choice",
+          "deadline"
+        ],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-chocolate-for-christmas-2026",
+      "title": "Chocolate for Christmas",
+      "release_year": 2026,
+      "release_date": "2026-11-06",
+      "season": "Christmas",
+      "network": "UPtv",
+      "source_url": "https://uptv.com/christmas/uptv-christmas-movie-schedule-2026.pdf",
+      "source_name": "UPtv official 2026 Christmas premiere calendar",
+      "story_facts": {
+        "setting": [
+          "hometown"
+        ],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [
+          "business_at_risk"
+        ],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "editorial-christmas-above-the-clouds-2025",
       "title": "Christmas Above the Clouds",
       "release_year": 2025,
@@ -660,6 +783,37 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Hallmark Channel official movie page",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-at-mistletoe-hall-2026",
+      "title": "Christmas at Mistletoe Hall",
+      "release_year": 2026,
+      "release_date": "2026-12-20",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [
+          "big_city",
+          "hometown"
+        ],
+        "relationship": [
+          "former_sweethearts",
+          "rivals"
+        ],
+        "conflict": [
+          "inheritance",
+          "competition"
+        ],
+        "event": [
+          "christmas",
+          "reunion"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -716,6 +870,110 @@
       "source_name": "Hallmark Channel official title/year reference",
       "source_url": "https://www.hallmarkchannel.com/christmas-by-starlight",
       "network": "Hallmark Channel",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-by-the-spoonful-2026",
+      "title": "Christmas by the Spoonful",
+      "release_year": 2026,
+      "release_date": "2026-12-06",
+      "season": "Christmas",
+      "network": "Great American Family",
+      "source_url": "https://www.greatamericanfamily.com/2026/09/22/great-american-media-unveils-the-greatest-slate-of-christmas-movies-ever-assembled-for-a-single-season/",
+      "source_name": "Great American Family official 2026 premiere announcement",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-en-pointe-2026",
+      "title": "Christmas En Pointe",
+      "release_year": 2026,
+      "release_date": "2026-11-19",
+      "season": "Christmas",
+      "network": "UPtv",
+      "source_url": "https://uptv.com/christmas/uptv-christmas-movie-schedule-2026.pdf",
+      "source_name": "UPtv official 2026 Christmas premiere calendar",
+      "story_facts": {
+        "setting": [
+          "small_town",
+          "hometown"
+        ],
+        "relationship": [
+          "former_sweethearts"
+        ],
+        "conflict": [
+          "business_at_risk"
+        ],
+        "event": [
+          "christmas",
+          "reunion"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-everyday-married-and-bright-2026",
+      "title": "Christmas Everyday: Married and Bright",
+      "release_year": 2026,
+      "release_date": "2026-11-28",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [
+          "big_city"
+        ],
+        "relationship": [
+          "engaged",
+          "family"
+        ],
+        "conflict": [
+          "career_choice"
+        ],
+        "event": [
+          "christmas",
+          "wedding"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-from-the-heart-2026",
+      "title": "Christmas from the Heart",
+      "release_year": 2026,
+      "release_date": "2026-12-05",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -790,6 +1048,31 @@
       "source_name": "Hallmark Channel official title/year reference",
       "source_url": "https://www.hallmarkchannel.com/christmas-in-evergreen-movies/about-the-movies",
       "network": "Hallmark Channel",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-in-the-ballroom-2026",
+      "title": "Christmas in the Ballroom",
+      "release_year": 2026,
+      "release_date": "2026-12-04",
+      "season": "Christmas",
+      "network": "UPtv",
+      "source_url": "https://uptv.com/christmas/uptv-christmas-movie-schedule-2026.pdf",
+      "source_name": "UPtv official 2026 Christmas premiere calendar",
+      "story_facts": {
+        "setting": [
+          "small_town"
+        ],
+        "relationship": [],
+        "conflict": [
+          "career_choice"
+        ],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -888,6 +1171,30 @@
       "source_name": "Hallmark Channel official title/year reference",
       "source_url": "https://www.hallmarkchannel.com/home-and-family/wednesday-november-4th-2020",
       "network": "Hallmark Channel",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-christmas-wrapped-in-love-2026",
+      "title": "Christmas Wrapped in Love",
+      "release_year": 2026,
+      "release_date": "2026-12-19",
+      "season": "Christmas",
+      "network": "Great American Family",
+      "source_url": "https://www.greatamericanfamily.com/2026/09/22/great-american-media-unveils-the-greatest-slate-of-christmas-movies-ever-assembled-for-a-single-season/",
+      "source_name": "Great American Family official 2026 premiere announcement",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "fake_dating",
+          "family"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -1201,6 +1508,31 @@
       "is_demo": false
     },
     {
+      "id": "editorial-holiday-touchdown-a-bears-love-story-2026",
+      "title": "Holiday Touchdown: A Bears Love Story",
+      "release_year": 2026,
+      "release_date": "2026-10-17",
+      "season": "Christmas",
+      "network": "Hallmark Channel",
+      "source_url": "https://www.hallmarkchannel.com/christmas/countdown-to-christmas-2026-preview/",
+      "source_name": "Hallmark Channel official 2026 Christmas preview",
+      "story_facts": {
+        "setting": [
+          "big_city"
+        ],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "wikidata-q101171543",
       "title": "Holly & Ivy",
       "release_year": 2020,
@@ -1274,6 +1606,32 @@
       "is_demo": false
     },
     {
+      "id": "editorial-letters-from-christmas-past-2026",
+      "title": "Letters from Christmas Past",
+      "release_year": 2026,
+      "release_date": "2026-12-13",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [
+          "hometown"
+        ],
+        "relationship": [
+          "former_sweethearts"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas",
+          "reunion"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "wikidata-q89786925",
       "title": "Love in Winterland",
       "release_year": 2020,
@@ -1289,6 +1647,31 @@
       "source_name": "Hallmark Channel official title/year reference",
       "source_url": "https://www.hallmarkchannel.com/winterfest/new-movies-2020",
       "network": "Hallmark Channel",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-love-on-the-christmas-list-2026",
+      "title": "Love on the Christmas List",
+      "release_year": 2026,
+      "release_date": "2026-12-19",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [
+          "career_choice"
+        ],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -1407,6 +1790,29 @@
       "is_demo": false
     },
     {
+      "id": "editorial-making-christmas-bright-2026",
+      "title": "Making Christmas Bright",
+      "release_year": 2026,
+      "release_date": "2026-12-12",
+      "season": "Christmas",
+      "network": "Great American Family",
+      "source_url": "https://www.greatamericanfamily.com/2026/09/22/great-american-media-unveils-the-greatest-slate-of-christmas-movies-ever-assembled-for-a-single-season/",
+      "source_name": "Great American Family official 2026 premiere announcement",
+      "story_facts": {
+        "setting": [
+          "small_town"
+        ],
+        "relationship": [],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "wikidata-q99292771",
       "title": "Marrying Father Christmas",
       "release_year": 2018,
@@ -1462,6 +1868,58 @@
       "source_name": "Wikidata (CC0)",
       "source_url": "https://www.wikidata.org/wiki/Q106729193",
       "network": "Hallmark Mystery",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-mending-hearts-for-christmas-2026",
+      "title": "Mending Hearts for Christmas",
+      "release_year": 2026,
+      "release_date": "2026-12-06",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [
+          "family_dispute"
+        ],
+        "event": [
+          "christmas",
+          "reunion"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-mistletoe-in-mexico-2026",
+      "title": "Mistletoe in Mexico",
+      "release_year": 2026,
+      "release_date": "2026-12-12",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family",
+          "married"
+        ],
+        "conflict": [
+          "family_dispute"
+        ],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
@@ -1858,6 +2316,31 @@
       "is_demo": false
     },
     {
+      "id": "editorial-snowbody-like-you-2026",
+      "title": "Snowbody Like You",
+      "release_year": 2026,
+      "release_date": "2026-11-05",
+      "season": "Christmas",
+      "network": "UPtv",
+      "source_url": "https://uptv.com/christmas/uptv-christmas-movie-schedule-2026.pdf",
+      "source_name": "UPtv official 2026 Christmas premiere calendar",
+      "story_facts": {
+        "setting": [],
+        "relationship": [],
+        "conflict": [
+          "misunderstanding"
+        ],
+        "event": [
+          "christmas",
+          "snowstorm",
+          "reunion"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "wikidata-q105491422",
       "title": "Snowkissed",
       "release_year": 2021,
@@ -2099,6 +2582,29 @@
       "source_url": "https://www.hallmarkchannel.com/home-and-family/today-on-home-family-thursday-november-14th-2013"
     },
     {
+      "id": "editorial-the-christmas-ornament-library-2026",
+      "title": "The Christmas Ornament Library",
+      "release_year": 2026,
+      "release_date": "2026-12-05",
+      "season": "Christmas",
+      "network": "Great American Family",
+      "source_url": "https://www.greatamericanfamily.com/2026/09/22/great-american-media-unveils-the-greatest-slate-of-christmas-movies-ever-assembled-for-a-single-season/",
+      "source_name": "Great American Family official 2026 premiere announcement",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "family"
+        ],
+        "conflict": [],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
+      "is_demo": false
+    },
+    {
       "id": "catalog-the-christmas-secret-2014",
       "title": "The Christmas Secret",
       "release_year": 2014,
@@ -2261,6 +2767,31 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Prime Video movie and studio listing",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-the-toymaker-s-christmas-romance-2026",
+      "title": "The Toymaker’s Christmas Romance",
+      "release_year": 2026,
+      "release_date": "2026-12-05",
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/articles/lifetime-holiday-movie-schedule-2026",
+      "source_name": "Lifetime official 2026 holiday premiere schedule",
+      "story_facts": {
+        "setting": [
+          "office"
+        ],
+        "relationship": [],
+        "conflict": [
+          "career_choice"
+        ],
+        "event": [
+          "christmas"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     },
     {
