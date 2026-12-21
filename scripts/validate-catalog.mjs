@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {verifiedCatalogLifetimePoster} from '../src/engine/posters.mjs';
 import {validateStoryFacts} from '../src/engine/storyFacts.mjs';
 const file=process.argv[2]||'public/catalog/movies.json';
 const data=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -18,6 +19,6 @@ for(const [i,m] of data.movies.entries()){
  const key=m.title.toLowerCase().trim()+'|'+(m.release_year??'');
  if(titles.has(key))throw Error('Duplicate title/year '+key);
  titles.add(key);
- if(m.poster_url&&!/^https:\/\//.test(m.poster_url))throw Error('Poster URL must use HTTPS '+i);
+ if(('poster_url' in m||'poster_rights' in m)&&!verifiedCatalogLifetimePoster(m))throw Error('Missing verified official Lifetime poster provenance '+i);
 }
 console.log('Validated '+data.movies.length+' movies; no duplicate titles/IDs.');

@@ -17,3 +17,13 @@ export function approvedMoviePoster(movie){
   return {url:url.href,credit};
  }catch{return null}
 }
+
+// A static-catalog reference is not a license: store official source and
+// attribution, never claim ownership or permission.
+export function verifiedCatalogLifetimePoster(movie){
+ return movie?.network==='Lifetime'&&movie.verification_status==='metadata_verified'&&
+  movie.poster_source==='catalog_public'&&
+  /^https:\/\/www\.mylifetime\.com\/movies\/[a-z0-9-]+$/.test(String(movie.poster_source_url))&&
+  typeof movie.poster_rights?.credit==='string'&&movie.poster_rights.credit.trim().length>0&&
+  !('status' in movie.poster_rights)&&!!approvedLifetimePoster(movie.poster_url);
+}

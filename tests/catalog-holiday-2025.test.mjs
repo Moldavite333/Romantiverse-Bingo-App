@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {verifiedCatalogLifetimePoster} from '../src/engine/posters.mjs';
 
 const catalog=JSON.parse(readFileSync(new URL('../public/catalog/movies.json',import.meta.url),'utf8'));
 const added=[
@@ -91,9 +92,10 @@ test('new metadata-only movies never claim observed scenes, copyrighted summarie
     const m=catalog.movies.find(m=>m.title===title&&m.release_year===year);
     assert.deepEqual(m.story_facts,{setting:[],relationship:[],conflict:[],event:[]},title);
     assert.equal(m.facts_status,'title_only_unverified',title);
-    for(const field of ['synopsis','description','poster_url','poster_rights','production_company']){
+    for(const field of ['synopsis','description','production_company']){
       assert.equal(Object.hasOwn(m,field),false,title+' must not invent '+field);
     }
+    if('poster_url' in m||'poster_rights' in m)assert.ok(verifiedCatalogLifetimePoster(m),title+' must have verified official artwork provenance');
   }
 });
 
