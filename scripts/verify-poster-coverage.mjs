@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {approvedLifetimePoster} from '../src/engine/posters.mjs';
 
 export function posterKey(movie) {
   return String(movie.title ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase()
@@ -33,7 +34,7 @@ export function auditPosterCoverage(catalog, feed, now = Date.now()) {
     const key = posterKey(row);
     if (verified.has(key)) throw Error('Duplicate verified poster key: ' + key);
     const url = String(row.poster_url ?? '');
-    if (!/^https:\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)\/[A-Za-z0-9_.-]+$/.test(url)) {
+    if (!/^https:\/\/image\.tmdb\.org\/t\/p\/(?:w\d+|original)\/[A-Za-z0-9_.-]+$/.test(url) && !approvedLifetimePoster(url)) {
       throw Error('Unapproved public poster URL: ' + key);
     }
     verified.set(key, row);
