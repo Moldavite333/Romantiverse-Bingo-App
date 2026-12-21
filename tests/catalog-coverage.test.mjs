@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {verifiedCatalogLifetimePoster,approvedLifetimePoster} from '../src/engine/posters.mjs';
 
 const catalog=JSON.parse(readFileSync(new URL('../public/catalog/movies.json',import.meta.url),'utf8'));
 const byTitle=new Map(catalog.movies.map(movie=>[movie.title,movie]));
@@ -36,14 +37,14 @@ test('source-verified romance titles cover Lifetime, MarVista and Reel One',()=>
   assert.ok(catalog.movies.filter(m=>m.production_company==='Reel One Entertainment').length>=2);
 });
 
-test('metadata-only imports never assert unobserved scenes or copy descriptions/posters',()=>{
+test('metadata-only imports never assert unobserved scenes, copy descriptions or invent artwork',()=>{
   for(const title of newlyVerified){
     const movie=byTitle.get(title);
     assert.deepEqual(movie.story_facts,{setting:[],relationship:[],conflict:[],event:[]},title);
     assert.equal(movie.facts_status,'title_only_unverified',title);
     assert.equal('synopsis' in movie,false,title);
     assert.equal('description' in movie,false,title);
-    assert.equal('poster_url' in movie,false,title);
+    if('poster_url' in movie||'poster_rights' in movie)assert.ok(verifiedCatalogLifetimePoster(movie),title+' must have verified official artwork provenance');
   }
 });
 
@@ -89,4 +90,12 @@ test('15 existing Hallmark movies now have original-network source and year evid
    assert.equal(Object.hasOwn(movie,field),false,title+' must not invent '+field);
   }
  }
+});
+
+test('official Lifetime catalog artwork has verifiable provenance and narrowly allowed image URLs',()=>{
+  const withArt=catalog.movies.filter(m=>m.poster_url||m.poster_rights);
+  assert.ok(withArt.filter(m=>verifiedCatalogLifetimePoster(m)).length>=9);
+  for(const m of withArt)assert.ok(verifiedCatalogLifetimePoster(m),m.title);
+  const invalid=['http://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/a.jpg','https://cropper.watch.aetnd.com.evil.example/cdn.watch.aetnd.com/sites/5/2025/11/a.jpg','https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/a.jpg?url=https://evil.example','https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/a.svg','https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/a.jpg?w=9999'];
+  for(const url of invalid)assert.equal(approvedLifetimePoster(url),null,url);
 });
