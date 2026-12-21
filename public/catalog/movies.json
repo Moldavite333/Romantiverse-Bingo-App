@@ -110,7 +110,13 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime official movie page",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/a-christmas-cookbook-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/a-christmas-cookbook",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "hallmark-a-christmas-detour-2015",
@@ -202,7 +208,14 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2021/09/A-Christmas-Village-Romance-primary-2x3-1-scaled.jpg",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/a-christmas-village-romance",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      },
+      "poster_source_year": 2021
     },
     {
       "id": "editorial-a-christmas-vintage-2023",
@@ -284,7 +297,13 @@
       },
       "facts_status": "machine_inferred_unverified",
       "verification_status": "metadata_verified",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2026/08/a-firefighters-christmas-calendar-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/a-firefighters-christmas-calendar",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "wikidata-q109833543",
@@ -814,7 +833,13 @@
       },
       "facts_status": "machine_inferred_unverified",
       "verification_status": "metadata_verified",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2026/08/christmas-at-mistletoe-hall-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/christmas-at-mistletoe-hall",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "editorial-christmas-at-plumhill-manor-2024",
@@ -1010,7 +1035,13 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime official movie page",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/christmas-in-alaska-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/christmas-in-alaska",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "catalog-christmas-in-evergreen-2017",
@@ -1505,7 +1536,13 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime official movie page",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2024/10/holiday-in-happy-hollow-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/holiday-in-happy-hollow",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "editorial-holiday-touchdown-a-bears-love-story-2026",
@@ -1566,7 +1603,13 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime official movie page",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2024/10/how-to-fall-in-love-by-christmas-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/how-to-fall-in-love-by-christmas",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "wikidata-q97354773",
@@ -2489,7 +2532,13 @@
       "facts_status": "title_only_unverified",
       "verification_status": "metadata_verified",
       "source_name": "Lifetime official movie page",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2025/11/thank-god-christmas-at-keller-ranch-3000x3000-primary-1x1-1.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/thank-god-christmas-at-the-keller-ranch",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "catalog-the-birthday-wish-2017",
@@ -2792,7 +2841,13 @@
       },
       "facts_status": "machine_inferred_unverified",
       "verification_status": "metadata_verified",
-      "is_demo": false
+      "is_demo": false,
+      "poster_url": "https://cropper.watch.aetnd.com/cdn.watch.aetnd.com/sites/5/2026/05/The-Toymakers-Christmas-Romance-3000x3000-primary-1x1-2.jpg?w=1180",
+      "poster_source": "catalog_public",
+      "poster_source_url": "https://www.mylifetime.com/movies/the-toymakers-christmas-romance",
+      "poster_rights": {
+        "credit": "Official Lifetime promotional artwork · Artwork belongs to its respective rights holders"
+      }
     },
     {
       "id": "wikidata-q3549131",
