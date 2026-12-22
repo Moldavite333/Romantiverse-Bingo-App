@@ -27,10 +27,13 @@ test('native multiplayer screen excludes horror and checks invite scope before j
   assert.match(source, /require\(LaunchRoomScope\.supports\(theme, movie\.collection\)\)/);
 });
 
-test('A Very Nutty Christmas opens a Christmas card from catalog and title-only listings', () => {
-  const movie = {title:'A Very Nutty Christmas', release_year:2018, season:'Unspecified'};
-  assert.equal(resolveCardTheme(movie), 'Christmas');
-  assert.equal(resolveCardTheme({...movie, release_year:undefined}), 'Christmas');
-  assert.equal(resolveCardTheme({...movie, release_year:2025}), 'Romance');
-  assert.equal(resolveCardTheme(movie, 'Fall'), 'Fall');
+test('Auto uses Christmas for unknown seasons only when Christmas appears in the title', () => {
+  assert.equal(resolveCardTheme({title:'A Very Nutty Christmas', season:'Unspecified'}), 'Christmas');
+  assert.equal(resolveCardTheme({title:'CHRISTMAS in July'}), 'Christmas');
+  assert.equal(resolveCardTheme({title:'Santa and the Mistletoe', season:'Unspecified'}), 'Romance');
+  assert.equal(resolveCardTheme({title:'Xmas Together'}), 'Romance');
+  assert.equal(resolveCardTheme({title:'The Christmasville Inn'}), 'Romance');
+  assert.equal(resolveCardTheme({title:'Hot Frosty', season:'Christmas'}), 'Christmas');
+  assert.equal(resolveCardTheme({title:'Christmas in July', season:'Summer'}), 'Summer');
+  assert.equal(resolveCardTheme({title:'Christmas in July'}, 'Fall'), 'Fall');
 });
