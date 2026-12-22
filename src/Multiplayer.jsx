@@ -17,7 +17,7 @@ import StoryArtwork from './StoryArtwork.jsx';
 import CardArtGuide from './CardArtGuide.jsx';
 import {nextPlayerSnapshot,nextRoomState} from './engine/roomState.mjs';
 import {winningLines,LINES} from './engine/bingo.mjs';
-import {LAUNCH_THEMES,themeLabel,isLaunchMovie,movieSeason,resolveCardTheme} from './engine/launchCollections.mjs';
+import {LAUNCH_THEMES,themeLabel,isLaunchMovie,resolveCardTheme} from './engine/launchCollections.mjs';
 import {readActiveRoom,roomCredentials,rememberRoom,deactivateRoom} from './engine/roomMemory.mjs';
 import {startRoomPolling} from './services/roomPolling.mjs';
 import {createRoomMarkQueue} from './services/roomMarkQueue.mjs';
@@ -93,7 +93,7 @@ useEffect(()=>{
 },[session?.code,Boolean(card),room?.status]);
 const chosen=selected?mergeMovieListings([[selected],catalog,remoteMovies])[0]:null;
 const choices=useMemo(()=>mergeMovieListings([catalog,remoteMovies]).filter(m=>isLaunchMovie(m)&&matchesMovieQuery(m,search)).slice(0,12),[catalog,remoteMovies,search]);
-function selectMovie(m){if(!isLaunchMovie(m)){setError('Horror is reserved for a future standalone game.');return;}setSelected({...m,season:movieSeason(m)});setTheme(resolveCardTheme(m));setSearch(m.title);setError('')}
+function selectMovie(m){if(!isLaunchMovie(m)){setError('Horror is reserved for a future standalone game.');return;}setSelected(m);setTheme(resolveCardTheme(m));setSearch(m.title);setError('')}
 useEffect(()=>{
  const term=search.trim();
  if(term.length<3){setRemoteMovies([]);setSearching(false);return}
