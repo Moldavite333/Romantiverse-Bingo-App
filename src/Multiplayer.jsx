@@ -55,14 +55,37 @@ function MovieDetails({movie,theme,heading='TONIGHT’S MOVIE'}){
    <span>Collection: {collection==='Unspecified'?'Unverified':themeLabel(collection)}</span><span>Bingo theme: {themeLabel(theme||'Romance')}</span>
   </div></div>;
 }
-export default function Multiplayer({catalog=[],mode='classic',onLeave}){
-const [initial]=useState(readActiveRoom);
-const [session,setSession]=useState(()=>roomCredentials(initial)),[room,setRoom]=useState(initial?.room||null),[card,setCard]=useState(initial?.card||null),[marks,setMarks]=useState(initial?.marked||[]),[revision,setRevision]=useState(initial?.revision||0),[name,setName]=useState(''),[code,setCode]=useState(()=>parseRoomInvite(window.location.search)||''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState(false),[connected,setConnected]=useState(false),[memoryError,setMemoryError]=useState('');
+export default function Multiplayer(props){
+ const [setupVersion,setSetupVersion]=useState(0);
+ function backToSetup(){
+  // A room link is only an invitation, not an instruction to reopen the old card.
+  try{
+   const url=new URL(window.location.href);
+   if(url.searchParams.has('room')){
+    url.searchParams.delete('room');
+    window.history.replaceState(window.history.state,'',url.href);
+   }
+  }catch{}
+  setSetupVersion(version=>version+1);
+ }
+ return <MultiplayerSession key={setupVersion} {...props} startFresh={setupVersion>0} onBackToSetup={backToSetup}/>;
+}
+function MultiplayerSession({catalog=[],mode='classic',onLeave,startFresh,onBackToSetup}){
+const [initial]=useState(()=>startFresh?null:readActiveRoom());
+const [session,setSession]=useState(()=>roomCredentials(initial)),[room,setRoom]=useState(initial?.room||null),[card,setCard]=useState(initial?.card||null),[marks,setMarks]=useState(initial?.marked||[]),[revision,setRevision]=useState(initial?.revision||0),[name,setName]=useState(''),[code,setCode]=useState(()=>startFresh?'':parseRoomInvite(window.location.search)||''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState(false),[connected,setConnected]=useState(false),[memoryError,setMemoryError]=useState('');
 const [selected,setSelected]=useState(null),[theme,setTheme]=useState('Romance'),[hostMode,setHostMode]=useState(mode);
 const [search,setSearch]=useState(''),[remoteMovies,setRemoteMovies]=useState([]),[searching,setSearching]=useState(false),[preview,setPreview]=useState(null),[notice,setNotice]=useState(''),[manualInvite,setManualInvite]=useState(false);
 const inviteInput=useRef(null),markQueue=useRef(null);
 const [pendingSquares,setPendingSquares]=useState([]);
 const isHost=Boolean(session&&room?.host_player_id===session.player_id);
+useEffect(()=>{
+ if(!startFresh)return;
+ const frame=requestAnimationFrame(()=>{
+  document.getElementById('play-together-heading')?.focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+ });
+ return ()=>cancelAnimationFrame(frame);
+},[startFresh]);
 useEffect(()=>{
  if(!card||room?.status==='lobby')return;
  const frame=requestAnimationFrame(()=>document.querySelector('.live-game-table:not(.board-screen) > .board-actions')?.scrollIntoView({block:'start',behavior:'instant'}));
@@ -89,7 +112,7 @@ useEffect(()=>{
 },[session?.code,code]);
 const latestRoom=useRef(initial?.room||null);
 const latestSnapshot=useRef({revision:initial?.revision??-1,marked:initial?.marked||[]});
-const incomingRoomCode=parseRoomInvite(window.location.search);
+const incomingRoomCode=startFresh?null:parseRoomInvite(window.location.search);
 let inviteLink='';
 try{if(session?.code)inviteLink=roomInviteUrl(window.location.href,session.code)}catch{}
 const invitationText=inviteLink?roomInviteMessage(inviteLink,room?.movie_title||'Movie Night',room?.movie_collection||'Unspecified',room?.season||''):'';
@@ -142,14 +165,19 @@ function saveCard(){
  return rememberRoom(session,{room,card,...latestSnapshot.current},undefined,{activate:false});
 }
 
-function leave(){
+function exitRoom(next){
+ if(pending||busy){
+  setError('Please wait for the current game action to finish saving, then try again.');return;
+ }
  if(card&&!saveCard()){
   setMemoryError('This browser could not save your card. Keep this window open.');return;
  }
  markQueue.current?.dispose();
  deactivateRoom(session);
- onLeave();
+ next();
 }
+function leave(){exitRoom(onLeave)}
+function leaveToSetup(){exitRoom(onBackToSetup)}
 // The backend enforces permissions; the UI also keeps host controls out of the guest flow.
 const completedLines=winningLines(marks,true);
 const myLines=completedLines.length;
@@ -190,7 +218,7 @@ return <section className={'panel multiplayer'+(session?' has-session':'')}><div
 {session?<>
  {incomingRoomCode&&incomingRoomCode!==session.code&&<p role="status" className="room-error">This device is still in room {session.code}. <button type="button" onClick={leave}>Switch to invited room {incomingRoomCode}</button></p>}
  <MovieDetails movie={room} theme={room?.season} heading="YOUR SHARED MOVIE"/>
- <div className={'live-game-layout '+(room?.status==='playing'?'is-playing':'')}><aside className="room-console"><div className="room-header"><div><small>YOUR ROOM CODE</small><strong>{session.code}</strong></div><div><button onClick={()=>document.getElementById('shared-bingo-card')?.scrollIntoView({block:'start',behavior:'smooth'})}>Back to my card</button><button onClick={leave}>{card?'Back to Saved Games':'Leave This Device'}</button></div></div>
+ <div className={'live-game-layout '+(room?.status==='playing'?'is-playing':'')}><aside className="room-console"><div className="room-header"><div><small>YOUR ROOM CODE</small><strong>{session.code}</strong></div><div><button onClick={()=>document.getElementById('shared-bingo-card')?.scrollIntoView({block:'start',behavior:'smooth'})}>Back to my card</button><button type="button" onClick={leaveToSetup}>Start or Join Another Game</button><button onClick={leave}>{card?'Back to Saved Games':'Leave This Device'}</button></div></div>
  {inviteLink&&<details className="room-invite" open={room?.status==='lobby'}><summary>Invite friends to this game</summary><label htmlFor="room-invite-url">Invite friends with this unique room link</label>
   <input ref={inviteInput} id="room-invite-url" aria-label="Room invitation link" readOnly value={inviteLink} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()}/>
   <div className="room-invite-controls"><button className="primary" type="button" onClick={copyInviteLink}>Copy Invite Link</button><button type="button" onClick={shareInviteLink}>Share Invite</button><button type="button" onClick={()=>{setManualInvite(true);setNotice("Use the selectable invitation text below if Samsung blocks copying.");}}>Copy Manually</button></div>
@@ -205,14 +233,17 @@ return <section className={'panel multiplayer'+(session?' has-session':'')}><div
  {room?.status==='lobby'&&!isHost&&<p role="status">Waiting for the host to start the movie.</p>}
  </aside><div className="live-game-table">
  {room?.status==='finished'&&<RoomCardComparison players={room.players||[]}/>}
- {card&&<><div className="table-heading board-actions"><BoardScreenButton key={session.code+':'+(room?.status==='finished'?'finished':'active')} openOnStart={room?.status==='playing'} backTargetId="play-together-heading"/><WinCelebration won={celebrate&&celebrationRoom===session.code} blackout={room?.mode==='blackout'} lines={myLines} onDismiss={()=>setCelebrationRoom(null)}/></div><GameFeel saveControl={<SaveGame key={session.code+':'+session.player_id} disabled={pending||!room||latestSnapshot.current.revision<0} saveCard={saveCard}
+ {card&&<><div className="table-heading board-actions"><BoardScreenButton key={session.code+':'+(room?.status==='finished'?'finished':'active')} openOnStart={room?.status==='playing'} onBackToSetup={leaveToSetup}/><WinCelebration won={celebrate&&celebrationRoom===session.code} blackout={room?.mode==='blackout'} lines={myLines} onDismiss={()=>setCelebrationRoom(null)}/></div><GameFeel saveControl={<SaveGame key={session.code+':'+session.player_id} disabled={pending||!room||latestSnapshot.current.revision<0} saveCard={saveCard}
   suggestedNickname={room?.players?.find(player=>player.id===session.player_id)?.name}
   game={{movie:{title:room?.movie_title,release_year:room?.release_year},marked:marks,free:true}}/>} cardKey={session.code+card.map(t=>t.id).join()} marked={marks} free={true} mode={room?.mode} active={room?.status==='playing'}/><p className="room-play-progress" role="status">{pending?('Saving '+pendingSquares.length+' tap'+(pendingSquares.length===1?'':'s')+'…'):(marks.filter(i=>i!==12).length+' of 24 marked · '+myLines+' completed line'+(myLines===1?'':'s'))}{!pending&&room?.status==='playing'&&(' · '+(room.mode==='blackout'?(25-marks.length)+' squares to blackout':Math.min(...LINES.map(line=>line.filter(i=>i!==12&&!marks.includes(i)).length).filter(n=>n>0),5)+' squares to the next line'))}</p>
  <div id="shared-bingo-card" className={"board game-feel-board live-board"+(celebrate?" winner":"")} role="group" aria-label="Multiplayer Bingo card" aria-busy={pending}>{'BINGO'.split('').map((l,i)=><div className="letter" key={'letter-'+i}>{l}</div>)}{card.map((t,i)=>{const marked=i===12||marks.includes(i);return <button key={i} className={'square '+(i===12?'is-free ':'')+(pendingSquares.includes(i)?'saving ':'')+(marked?'marked ':'')+(winningIndices.has(i)?'in-line':'')} aria-label={'BINGO'[i%5]+(Math.floor(i/5)+1)+': '+(i===12?'CHEESE LOUISE POD':displayLabel(t.label))+(i===12?' (free center square)':'')} aria-pressed={marked} aria-busy={pendingSquares.includes(i)} aria-disabled={!connected||room?.status!=='playing'||i===12} disabled={!connected||room?.status!=='playing'||i===12} onClick={()=>mark(i)} title={t.reason||t.label}><TropeIllustration trope={t}/><BoardLabel trope={t}/>{marked&&<b aria-hidden="true">✓</b>}</button>})}</div><CardArtGuide card={card} marked={marks} free={true} disabled={busy||!connected||room?.status!=='playing'} onMark={mark}/><p className="fineprint" aria-live="polite">{myLines} completed lines. Marks are saved on the server and restored after reconnection.</p>{celebrate&&<div className="victory" role="status"><h3>{room?.mode==='blackout'?'Blackout!':'BINGO!'}</h3><p>{myLines} completed {myLines===1?'line':'lines'} on your card.</p></div>}</>}
  {room?.status==='playing'&&isHost&&<button disabled={busy||pending||!connected} onClick={()=>call('finish')}>Finish Movie (host only)</button>}
  {room?.status==='finished'&&<p>Movie night complete. Your card and marks remain in Your saved games on this device.</p>}
-</div></div></>:<div className="room-forms">
- {incomingRoomCode?<>{joinForm}{hostForm}</>:<>{hostForm}{joinForm}</>}
-</div>}
+</div></div></>:<>
+ <button type="button" className="my-games-link" onClick={onLeave}>My Games</button>
+ <div className="room-forms">
+  {incomingRoomCode?<>{joinForm}{hostForm}</>:<>{hostForm}{joinForm}</>}
+ </div>
+</>}
 {error&&<p role="alert" className="room-error">{error}</p>}{notice&&<p role="status" className="room-notice">{notice}</p>}
 <p className="fineprint">Free multiplayer early access · Up to 12 players · Room expires after 12 hours · No chat or automatic scene verification.</p></section>}
