@@ -587,6 +587,24 @@
       "is_demo": false
     },
     {
+      "id": "editorial-a-very-nutty-christmas-2018",
+      "title": "A Very Nutty Christmas",
+      "release_year": 2018,
+      "season": "Christmas",
+      "network": "Lifetime",
+      "source_url": "https://www.mylifetime.com/movies/a-very-nutty-christmas",
+      "story_facts": {
+        "setting": [],
+        "relationship": [],
+        "conflict": [],
+        "event": []
+      },
+      "facts_status": "title_only_unverified",
+      "verification_status": "metadata_verified",
+      "source_name": "Lifetime official movie page",
+      "is_demo": false
+    },
+    {
       "id": "wikidata-q105486763",
       "title": "A Winter Getaway",
       "release_year": 2021,

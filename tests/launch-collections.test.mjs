@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {LAUNCH_THEMES,LAUNCH_SEASONAL_THEMES,isLaunchMovie} from '../src/engine/launchCollections.mjs';
+import {LAUNCH_THEMES,LAUNCH_SEASONAL_THEMES,isLaunchMovie,resolveCardTheme} from '../src/engine/launchCollections.mjs';
 
 test('public themes cover all seasons and evergreen romance', () => {
   assert.deepEqual([...LAUNCH_THEMES], ['Romance', 'Spring', 'Summer', 'Fall', 'Christmas']);
@@ -25,4 +25,12 @@ test('native multiplayer screen excludes horror and checks invite scope before j
   assert.match(source, /LaunchRoomScope\.themes\.forEach/);
   assert.match(source, /require\(LaunchRoomScope\.supports\(invited\.movie\.theme, invited\.movie\.collection\)\)/);
   assert.match(source, /require\(LaunchRoomScope\.supports\(theme, movie\.collection\)\)/);
+});
+
+test('A Very Nutty Christmas opens a Christmas card from catalog and title-only listings', () => {
+  const movie = {title:'A Very Nutty Christmas', release_year:2018, season:'Unspecified'};
+  assert.equal(resolveCardTheme(movie), 'Christmas');
+  assert.equal(resolveCardTheme({...movie, release_year:undefined}), 'Christmas');
+  assert.equal(resolveCardTheme({...movie, release_year:2025}), 'Romance');
+  assert.equal(resolveCardTheme(movie, 'Fall'), 'Fall');
 });

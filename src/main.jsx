@@ -8,7 +8,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{score,toggle,winningLines}from './engine/bingo.mjs';
 import{analyzeMovie,buildCard,replaceSquare,balance,CHEESE}from './engine/intelligence.mjs';
-import{LAUNCH_THEMES,themeLabel,resolveCardTheme,isLaunchMovie}from './engine/launchCollections.mjs';
+import{LAUNCH_THEMES,themeLabel,resolveCardTheme,movieSeason,isLaunchMovie}from './engine/launchCollections.mjs';
 import{refreshUntouchedCard,hasRetiredTrope}from './engine/retiredTropes.mjs';
 import TropeIllustration from './TropeIllustration.jsx';
 import StoryArtwork from './StoryArtwork.jsx';
@@ -268,7 +268,7 @@ const available=orderMoviesForBrowsing(mergeMovieListings([
  premiereListings
  ]).filter(m=>(query.trim()||m.title.trim().toLowerCase()!=='christmas in the rockies')&&isLaunchMovie(m)&&(filter==='All'||m.season===filter)&&matchesDiscoverQuery(m,query)&&(!hqOnly||!hqPicks.length||hqPicks.some(p=>p.id===m.id||p.title===m.title&&p.release_year===m.release_year))));
 const activePoster=active?approvedMoviePoster(mergeMovieListings([[active],liveMovies,resolvedMovies,publishedMovies,showMovies])[0]):null;
-function create(movie,selectedTheme=season){try{if(selectedTheme==='Horror'||!isLaunchMovie(movie))throw Error('Horror is reserved for a future standalone game.');const unclassified=movie.season==='Unspecified';const cardTheme=resolveCardTheme(movie,selectedTheme);const playable={...movie,season:cardTheme};let card=buildCard(playable,{seed:seed(),free,difficulty,cheeseRatio:ratio/100});
+function create(movie,selectedTheme=season){try{if(selectedTheme==='Horror'||!isLaunchMovie(movie))throw Error('Horror is reserved for a future standalone game.');const classifiedSeason=movieSeason(movie);if(classifiedSeason!==movie.season)movie={...movie,season:classifiedSeason};const unclassified=movie.season==='Unspecified';const cardTheme=resolveCardTheme(movie,selectedTheme);const playable={...movie,season:cardTheme};let card=buildCard(playable,{seed:seed(),free,difficulty,cheeseRatio:ratio/100});
  const editorial=buildSharedCheeseSuggestions(playable,sharedPackage?.traits);
  if(editorial.length&&!['Romance','Spring','Summer'].includes(cardTheme))card=applyEditorialToCard(card,editorial);
 setShareUrl('');setGame({movie,cardTheme,card,marked:free?[12]:[],free,mode,difficulty,ratio,startedAt:new Date().toISOString(),completed:false});
