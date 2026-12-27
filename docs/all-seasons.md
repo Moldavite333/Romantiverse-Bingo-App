@@ -27,3 +27,7 @@ Offline verification decodes 182 cached illustration assets and all six sounds. 
 The additive `live_rooms` migration permits Spring and Summer. The `game-room` function retains its prior authentication configuration and room ownership checks. Live verification used two players in each new theme, confirmed independent cards and resolved artwork, marked a winning line, and finished each test room. No private HQ tables, policies or Android files were changed.
 
 New repeatable checks: `node scripts/all-seasons-browser-qa.mjs` and `node scripts/verify-live-season-rooms.mjs`. The browser check is included in both deployment and browser CI workflows. Screenshots and machine-readable results are in `artifacts/seasons/`.
+
+## Winter
+
+Winter is a separate card theme and movie filter. Auto recognizes clearly winter-themed titles, preserves published Christmas classifications, and still defaults to Christmas for unclassified titles containing the word Christmas. Four existing catalog films with winter themes are now classified as Winter. Winter cards reuse ten existing holiday-neutral cold-weather illustrations, with eight selected by default and year-round cheese filling the rest. At exceptionally high seasonal ratios the seasonal count is capped at ten so no square is duplicated. Solo and shared room invitations retain Winter; the additive database migration extends the room theme constraint. Existing saved cards and Christmas cards are unchanged. Dedicated ski and skating illustrations are not yet included.

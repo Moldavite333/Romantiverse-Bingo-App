@@ -21,7 +21,7 @@ test('solo Romance cards vary in actual squares, not only their positions',()=>{
 });
 
 test('new default cards have fewer seasonal requirements without changing wins or saved input',()=>{
- for(const season of ['Christmas','Fall','Spring','Summer'])for(let seed=0;seed<20;seed++){
+ for(const season of ['Christmas','Fall','Spring','Summer','Winter'])for(let seed=0;seed<20;seed++){
   const movie={title:'A Romance',season};
   const card=buildCard(movie,{seed});
   assert.equal(card.filter(t=>t.category==='seasonal').length,8);

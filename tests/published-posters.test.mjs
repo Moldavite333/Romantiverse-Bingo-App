@@ -75,3 +75,8 @@ test('published HQ posters beyond the first 100 remain available without private
  assert.ok(!('workspace_id' in posters[120]));
  assert.ok(!('notes' in posters[120]));
 });
+
+test('HQ Winter is not silently converted into Christmas',()=>{
+ const movies=normalizePublishedPosters([{title:'Winter in Vail',season:'Winter'},{title:'A Very Nutty Christmas',season:'Winter'}]);
+ assert.deepEqual(movies.map(m=>m.season),['Winter','Christmas']);
+});

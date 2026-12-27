@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {LAUNCH_THEMES,LAUNCH_SEASONAL_THEMES,isLaunchMovie,resolveCardTheme} from '../src/engine/launchCollections.mjs';
 
 test('public themes cover all seasons and evergreen romance', () => {
-  assert.deepEqual([...LAUNCH_THEMES], ['Romance', 'Spring', 'Summer', 'Fall', 'Christmas']);
-  assert.deepEqual([...LAUNCH_SEASONAL_THEMES], ['Spring', 'Summer', 'Fall', 'Christmas']);
+  assert.deepEqual([...LAUNCH_THEMES], ['Romance', 'Spring', 'Summer', 'Fall', 'Winter', 'Christmas']);
+  assert.deepEqual([...LAUNCH_SEASONAL_THEMES], ['Spring', 'Summer', 'Fall', 'Winter', 'Christmas']);
   assert.equal(LAUNCH_THEMES.includes('Horror'), false);
 });
 
@@ -36,4 +36,7 @@ test('Auto uses Christmas for unknown seasons only when Christmas appears in the
   assert.equal(resolveCardTheme({title:'Hot Frosty', season:'Christmas'}), 'Christmas');
   assert.equal(resolveCardTheme({title:'Christmas in July', season:'Summer'}), 'Summer');
   assert.equal(resolveCardTheme({title:'Christmas in July'}, 'Fall'), 'Fall');
+  assert.equal(resolveCardTheme({title:'Winter in Vail',season:'Unspecified'}),'Winter');
+  assert.equal(resolveCardTheme({title:'A Winter Christmas',season:'Unspecified'}),'Christmas');
+  assert.equal(resolveCardTheme({title:'A Winter Christmas',season:'Unspecified'},'Winter'),'Winter');
 });

@@ -24,14 +24,14 @@ test('seasonal classification never defaults an unknown movie to Christmas',()=>
  assert.equal(seasonalThemeFromTitle('Christmas in the Valley'),'Christmas');
  assert.equal(seasonalThemeFromTitle('The Autumn Promise'),'Fall');
  assert.equal(seasonalThemeFromTitle('Pumpkin Pie Wars'),'Fall');
- assert.equal(seasonalThemeFromTitle('A Winter Wedding'),null);
+ assert.equal(seasonalThemeFromTitle('A Winter Wedding'),'Winter');
  assert.equal(seasonalThemeFromTitle('A Holiday Abroad'),null);
  assert.equal(seasonalThemeFromTitle('Love at First Sight'),null);
  assert.equal(seasonalThemeFromTitle('Fall for You'),null);
  assert.equal(seasonalThemeFromTitle('Christmas Harvest'),null);
 });
 test('scheduled import keeps network-qualified unknown-season titles without fabricating a season',()=>{
- const unclassified={...movie,source_id:'Q12346',title:'A Winter Wedding'};
+ const unclassified={...movie,source_id:'Q12346',title:'A Quiet Wedding'};
  const unknown=prepareOpenDataMovie(unclassified);
  assert.equal(unknown.season,'Unspecified');
  assert.equal(unknown.verification_status,'unverified');
@@ -50,7 +50,7 @@ test('Lifetime original broadcasts qualify without inventing film plot or season
  assert.equal(isEligibleNetwork('Lifetime Movie Network'),true);
  assert.equal(isEligibleNetwork('LMN'),true);
  assert.equal(isEligibleNetwork('Lifetime Television Fan Page'),false);
- const lifetime={...movie,source_id:'Q22222',title:'The Winter Reunion',network:'Lifetime'};
+ const lifetime={...movie,source_id:'Q22222',title:'The Quiet Reunion',network:'Lifetime'};
  const result=prepareOpenDataMovie(lifetime);
  assert.equal(result.network,'Lifetime');
  assert.equal(result.season,'Unspecified');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {CHEESE} from '../src/engine/intelligence.mjs';
+import {CHEESE,WINTER_TROPES} from '../src/engine/intelligence.mjs';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -13,14 +13,14 @@ const origin=process.argv.find(x=>x.startsWith('https://'))||`http://127.0.0.1:$
 const browser=await chromium.launch({headless:true}),results=[];
 await mkdir(out,{recursive:true});
 try{
- for(const width of [320,360,390,430,1440])for(const theme of ['Spring','Summer','Romance']){
+ for(const width of [320,360,390,430,1440])for(const theme of ['Spring','Summer','Winter','Romance']){
   const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block',reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));
   await context.route('https://fonts.googleapis.com/**',r=>r.abort());await context.route('https://fonts.gstatic.com/**',r=>r.abort());
   await page.goto(origin);
   const selector=page.getByRole('combobox',{name:'Card theme for custom movie',exact:true});
-  assert.deepEqual(await selector.locator('option').allTextContents(),['Auto — match movie, otherwise No Season','No Season','Spring','Summer','Fall','Christmas']);
+  assert.deepEqual(await selector.locator('option').allTextContents(),['Auto — match movie, otherwise No Season','No Season','Spring','Summer','Fall','Winter','Christmas']);
   await page.getByRole('textbox',{name:'Custom movie title',exact:true}).fill('A Year-Round Love Story');
   await selector.selectOption(theme);
   await page.getByRole('button',{name:'Create Card',exact:true}).click();
@@ -31,7 +31,7 @@ try{
   assert.equal(saved.cardTheme,theme);assert.equal(saved.movie.season,'Unspecified');
   assert.equal(saved.card.filter(t=>t.category==='seasonal').length,theme==='Romance'?0:8);
   assert.equal(new Set(saved.card.map(t=>t.label)).size,25);
-  assert.ok(saved.card.every(t=>t.id==='free'||t.id.startsWith('room-')||t.id.startsWith('season-'+theme+'-')||generalIds.has(t.id)));
+  assert.ok(saved.card.every(t=>t.id==='free'||t.id.startsWith('room-')||t.id.startsWith('season-'+theme+'-')||generalIds.has(t.id)||(theme==='Winter'&&WINTER_TROPES.some(w=>w.id===t.id))));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   for(const tile of await page.locator('.board .square').all()){
    const label=await tile.evaluate(e=>{const label=e.querySelector('.square-label');return {id:e.querySelector('img').dataset.illustrationId,text:label.innerText,height:label.clientHeight,scroll:label.scrollHeight}});
@@ -54,5 +54,5 @@ try{
   results.push({width,theme,cardImages:25,normal:true,winning:true,sharing:true,reload:true,noOverflow:true});await context.close();
  }
  await writeFile(`${out}/report.json`,JSON.stringify({origin,results,boards:results.length,missing:0},null,2)+'\n');
- console.log('All seasons: 15 boards passed theme selection, 25 illustrations, fitting labels, sharing, wins and reload at five sizes; desktop fullscreen reviewed.');
+ console.log('All seasons: 20 boards passed theme selection, 25 illustrations, fitting labels, sharing, wins and reload at five sizes; desktop fullscreen reviewed.');
 }finally{await browser.close();await new Promise(r=>server.close(r))}

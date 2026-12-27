@@ -18,7 +18,7 @@ const key = value => String(value).normalize('NFKC').trim().replace(/\s+/g, ' ')
 
 test('live room cards have 24 unique visible labels in all launch themes', () => {
   const deal = loadCard();
-  for (const theme of ['Romance', 'Christmas', 'Fall', 'Spring', 'Summer']) {
+  for (const theme of ['Romance', 'Christmas', 'Fall', 'Spring', 'Summer', 'Winter']) {
     for (let n = 0; n < 101; n++) {
       const card = deal(theme);
       assert.equal(card.length, 25);

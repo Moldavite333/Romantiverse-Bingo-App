@@ -13,8 +13,8 @@ export function normalizePublishedPosters(rows){
   if(!title)continue;
   const release_year=Number.isInteger(row.release_year)&&row.release_year>=1900&&row.release_year<=2200?row.release_year:null;
   const rawSeason=String(row.season||'').trim();
-  const season=rawSeason==='Winter'?'Christmas':
-   ['Christmas','Fall','Spring','Summer','Romance'].includes(rawSeason)?rawSeason:
+  const season=rawSeason==='Winter'&&/\bchristmas\b/i.test(title)?'Christmas':
+   ['Christmas','Fall','Spring','Summer','Winter','Romance'].includes(rawSeason)?rawSeason:
    seasonalThemeFromTitle(title)||'Unspecified';
   const poster_url=approvedMoviePoster({poster_url:row.poster_url})?.url||null;
   out.push({
