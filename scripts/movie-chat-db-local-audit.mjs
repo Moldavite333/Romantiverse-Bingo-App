@@ -11,6 +11,8 @@ try{
  const player=(await q("insert into live_rooms(code,expires_at,movie_title,release_year) values('AB7K2XY',now()+interval '12 hours','Venice Kiss',2027) returning id")).rows[0].id;
  const pid=(await q("insert into live_players(room_id,token_hash,name,marked,free_center) values($1,'real-hash','Jenny',array[12],true) returning id",[player])).rows[0].id;
  const join=async (uid,title,code=null,hash=null,announce=false)=>(await q('select movie_chat_join($1,$2,2027,$3,$4,$5,$6) as m',[uid,title,'Nick',code,hash,announce])).rows[0].m;
+ await assert.rejects(()=>join(a,'Venice Kiss'),/private testing/);
+ await q('insert into movie_chat_access(user_id,enabled) values($1,true),($2,true),($3,true)',[a,b,c]);
  await assert.rejects(()=>join(a,'Venice Kiss','AB7K2XY','wrong',true),/Invalid player session/);
  const j=await join(a,'Wrong Movie','AB7K2XY','real-hash',true),n=await join(b,'Venice Kiss'),other=await join(c,'Another Movie');
  assert.equal(j.nickname,'Jenny');assert.equal(j.movieKey,n.movieKey);assert.notEqual(j.movieKey,other.movieKey);

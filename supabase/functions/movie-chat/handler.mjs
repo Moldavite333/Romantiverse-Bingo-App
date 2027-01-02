@@ -46,7 +46,7 @@ export function createMovieChatHandler({base,service,fetcher=fetch}){
    if(!result.ok){
     const error=await result.json().catch(()=>({}));const msg=String(error.message||'');
     if(msg==='Chat cooldown')return reply({error:'Chat cooldown. Try again shortly.'},429);
-    if(['Invalid player session','Room not found or expired','Invalid movie or nickname','Join chat first','Message unavailable','Too many active movie chats','Use 1–300 plain text characters without links'].includes(msg))return reply({error:msg},400);
+    if(['Chat is in private testing','Invalid player session','Room not found or expired','Invalid movie or nickname','Join chat first','Message unavailable','Too many active movie chats','Use 1–300 plain text characters without links'].includes(msg))return reply({error:msg},400);
     return reply({error:'Chat could not complete that action. Try again.'},503);
    }
    return reply(await result.json());

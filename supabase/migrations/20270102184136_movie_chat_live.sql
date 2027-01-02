@@ -1,3 +1,23 @@
+-- Dark launch: only explicitly approved test Auth user IDs may access chat
+-- until the release flag is separately enabled. No public chat on migration.
+set local lock_timeout = '2s';
+create table public.movie_chat_access (
+ user_id uuid primary key,
+ enabled boolean not null default false
+);
+alter table public.movie_chat_access enable row level security;
+revoke all on public.movie_chat_access from public,anon,authenticated;
+grant select on public.movie_chat_access to authenticated;
+grant all on public.movie_chat_access to service_role;
+insert into public.movie_chat_access(user_id,enabled) values('00000000-0000-0000-0000-000000000000',false);
+create policy movie_chat_access_own on public.movie_chat_access for select to authenticated
+ using (user_id=(select auth.uid()) or user_id='00000000-0000-0000-0000-000000000000');
+create function public.movie_chat_allowed(p_user uuid) returns boolean language sql stable security invoker set search_path='' as $$
+ select p_user is not null and exists(select 1 from public.movie_chat_access where enabled and user_id in (p_user,'00000000-0000-0000-0000-000000000000'::uuid))
+$$;
+revoke execute on function public.movie_chat_allowed(uuid) from public,anon,authenticated;
+grant execute on function public.movie_chat_allowed(uuid) to service_role,authenticated;
+
 -- Additive, opt-in movie chat. Not applied to production until staging verification.
 -- The Edge endpoint authenticates an anonymous Auth JWT and calls these invoker
 -- functions using the service role; no exposed mutation function is callable by players.
@@ -47,9 +67,9 @@ alter table public.movie_chat_win_ledger enable row level security;
 revoke all on public.movie_chat_members,public.movie_chat_messages,public.movie_chat_reports,public.movie_chat_win_ledger from public,anon,authenticated;
 grant select on public.movie_chat_members,public.movie_chat_messages to authenticated;
 grant all on public.movie_chat_members,public.movie_chat_messages,public.movie_chat_reports,public.movie_chat_win_ledger to service_role;
-create policy movie_chat_own_membership on public.movie_chat_members for select to authenticated using (user_id=(select auth.uid()) and expires_at>now());
+create policy movie_chat_own_membership on public.movie_chat_members for select to authenticated using (user_id=(select auth.uid()) and expires_at>now() and public.movie_chat_allowed((select auth.uid())));
 create policy movie_chat_member_read on public.movie_chat_messages for select to authenticated
- using (not hidden and created_at>now()-interval '24 hours' and exists(select 1 from public.movie_chat_members m where m.movie_key=movie_chat_messages.movie_key and m.user_id=(select auth.uid()) and m.expires_at>now()));
+ using (not hidden and public.movie_chat_allowed((select auth.uid())) and created_at>now()-interval '24 hours' and exists(select 1 from public.movie_chat_members m where m.movie_key=movie_chat_messages.movie_key and m.user_id=(select auth.uid()) and m.expires_at>now()));
 
 create function public.movie_chat_key(p_title text,p_year integer) returns text language sql immutable security invoker set search_path='' as $$
  select case when p_year between 1900 and 2100 and char_length(btrim(p_title)) between 1 and 200
@@ -65,6 +85,7 @@ create function public.movie_chat_join(p_user uuid,p_title text,p_year integer,p
 declare k text; n text; player public.live_players; room public.live_rooms; m public.movie_chat_members;
 begin
  if p_user is null then raise exception 'Authentication required'; end if;
+ if not public.movie_chat_allowed(p_user) then raise exception 'Chat is in private testing'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_user::text,0));
  if p_code is not null then
   select r.* into room from public.live_rooms r where r.code=p_code and r.expires_at>now();
@@ -91,6 +112,7 @@ create function public.movie_chat_send(p_user uuid,p_member uuid,p_request uuid,
 declare m public.movie_chat_members; found_message public.movie_chat_messages; clean text;
 begin
  if p_user is null or p_request is null then raise exception 'Authentication required'; end if;
+ if not public.movie_chat_allowed(p_user) then raise exception 'Chat is in private testing'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_user::text,0));
  select * into m from public.movie_chat_members where id=p_member and user_id=p_user and expires_at>now();
  if not found then raise exception 'Join chat first'; end if;
@@ -106,6 +128,7 @@ end $$;
 create function public.movie_chat_report(p_user uuid,p_member uuid,p_message uuid) returns boolean language plpgsql security invoker set search_path='' as $$
 declare m public.movie_chat_members;
 begin
+ if not public.movie_chat_allowed(p_user) then raise exception 'Chat is in private testing'; end if;
  select * into m from public.movie_chat_members where id=p_member and user_id=p_user and expires_at>now();
  if not found or not exists(select 1 from public.movie_chat_messages where id=p_message and movie_key=m.movie_key and author_id<>m.id and not hidden) then raise exception 'Message unavailable'; end if;
  insert into public.movie_chat_reports(message_id,reporter_id) values(p_message,m.id) on conflict do nothing;
@@ -123,7 +146,7 @@ begin
  update public.movie_chat_win_ledger set seen_mask=seen_mask|mask,blackout=blackout or black where player_id=new.id;
  if not l.enabled or (fresh=0 and not black) then return new; end if;
  select * into m from public.movie_chat_members where id=l.member_id and player_id=new.id and expires_at>now();
- if not found then return new; end if;
+ if not found or not public.movie_chat_allowed(m.user_id) then return new; end if;
  n:=bit_count(fresh::bit(12));
  message:=case when black then 'Achieved a Cheesy Blackout!' when n>1 then 'Just scored '||n||case when first_win then '' else ' more' end||' Bingos!' when first_win then 'Just got BINGO!' else 'Just got another BINGO!' end;
  insert into public.movie_chat_messages(movie_key,author_id,author,kind,body,celebration,verified,request_id)
@@ -164,6 +187,7 @@ create function public.movie_chat_solo_win(p_user uuid,p_member uuid,p_card uuid
 declare m public.movie_chat_members; l public.movie_chat_solo_ledger; fresh integer; black boolean; n integer; first_win boolean; message text;
 begin
  if p_user is null or p_card is null or p_mask not between 0 and 4095 or p_blackout is null then raise exception 'Invalid milestone'; end if;
+ if not public.movie_chat_allowed(p_user) then raise exception 'Chat is in private testing'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_user::text,0));
  select * into m from public.movie_chat_members where id=p_member and user_id=p_user and expires_at>now() and player_id is null and announce_enabled;
  if not found then raise exception 'Join chat first'; end if;
