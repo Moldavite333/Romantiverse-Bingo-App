@@ -84,3 +84,19 @@ test('rapid distinct milestones are not throttled by ordinary chat, and repeated
  await tick();assert.equal(replay.length,0);
  first.close();second.close();third.close();
 });
+test('simultaneous wins by different players remain independent and each delivers exactly once',async()=>{
+ const channelFactory=fakeChannels();let n=0;const idFactory=()=>String(++n);
+ const first=createPreviewChat({movieKey:key,nickname:'Nick',channelFactory,idFactory});
+ const second=createPreviewChat({movieKey:key,nickname:'Jenny',channelFactory,idFactory});
+ const watcher=createPreviewChat({movieKey:key,nickname:'MovieFan',channelFactory,idFactory});
+ let wins=[];watcher.subscribe((messages,history,fresh)=>wins.push(...fresh.filter(m=>m.kind==='bingo')));
+ await tick();
+ await Promise.all([
+  Promise.resolve().then(()=>first.announce({id:'card-one:1',count:1,first:true,blackout:false})),
+  Promise.resolve().then(()=>second.announce({id:'card-two:3',count:2,first:true,blackout:false}))
+ ]);
+ await tick();
+ assert.equal(wins.length,2);
+ assert.deepEqual(wins.map(m=>[m.author,m.celebration.count]).sort(),[['Jenny',2],['Nick',1]]);
+ first.close();second.close();watcher.close();
+});
