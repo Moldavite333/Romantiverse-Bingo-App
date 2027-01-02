@@ -1,0 +1,61 @@
+/* Scoped to the explicitly opted-in preview UI. Existing board CSS is untouched. */
+.movie-chat-control { flex:none; min-width:0; }
+.board-screen-buttons .movie-chat-toggle { display:inline-flex; align-items:center; gap:4px; min-width:44px; min-height:44px; padding:6px 8px; background:var(--rom-paper,#fff9ef); color:var(--rom-deep,#193f35); border:1px solid var(--rom-rule,#c6ad88); font-weight:800; position:relative; }
+.movie-chat-toggle b { font-size:10px; background:var(--rom-deep,#193f35); color:var(--rom-paper,#fff9ef); border-radius:20px; padding:2px 5px; }
+.movie-chat-dialog { box-sizing:border-box; color:var(--rom-deep,#193f35); background:var(--rom-paper,#fff9ef); border:1px solid var(--rom-rule,#c6ad88); box-shadow:0 10px 40px #17282055; border-radius:12px; width:min(420px,calc(100vw - 24px)); max-width:none; max-height:min(80dvh,700px); margin:auto 12px 12px auto; padding:14px; overflow:auto; }
+.movie-chat-dialog[open] { display:flex; flex-direction:column; gap:10px; }
+.movie-chat-dialog::backdrop { background:#17282045; }
+.movie-chat-header,.movie-chat-meta,.movie-chat-composer,.movie-chat-message>div:first-child { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.movie-chat-dialog h2 { margin:0 0 3px; font-size:20px; }
+.movie-chat-dialog p { margin:0; line-height:1.4; overflow-wrap:anywhere; }
+.movie-chat-dialog button { min-height:44px; border:1px solid var(--rom-rule,#c6ad88); border-radius:7px; color:var(--rom-deep,#193f35); background:var(--rom-cream,#f6edda); padding:5px 10px; font:inherit; font-weight:700; cursor:pointer; }
+.movie-chat-dialog button:focus-visible,.movie-chat-dialog input:focus-visible { outline:2px solid var(--rom-deep,#193f35); outline-offset:2px; }
+.movie-chat-dialog button:disabled { opacity:.55; cursor:not-allowed; }
+.movie-chat-preview-note { font-size:12px; font-weight:700; padding:8px; border:1px solid var(--rom-rule,#c6ad88); border-radius:6px; }
+.movie-chat-join { display:grid; gap:10px; }
+.movie-chat-join label { font-weight:700; }
+.movie-chat-join input:not([type=checkbox]),.movie-chat-composer input { border:1px solid var(--rom-rule,#c6ad88); background:#fff; border-radius:6px; min-height:44px; padding:8px; font:inherit; color:#193f35; min-width:0; }
+.movie-chat-join input[type=checkbox] { margin-right:6px; }
+.movie-chat-history { min-height:100px; max-height:min(46dvh,400px); overflow:auto; display:flex; flex-direction:column; gap:8px; overscroll-behavior:contain; }
+.movie-chat-message { flex:none; border:1px solid var(--rom-rule,#c6ad88); padding:8px; border-radius:6px; }
+.movie-chat-message time { font-size:11px; white-space:nowrap; }
+.movie-chat-message-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.movie-chat-message-actions button { display:flex; align-items:center; gap:4px; font-size:12px; min-height:44px; }
+.movie-chat-win { background:var(--rom-cream,#f8e6bd); }
+.movie-chat-composer input { flex:1; width:0; }
+.movie-chat-composer button,.movie-chat-join button { background:var(--rom-deep,#193f35); color:var(--rom-paper,#fff9ef); }
+.movie-chat-error { font-size:13px; color:#7b2e22; }
+.movie-chat-sr { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+@media(max-width:600px) {
+ .movie-chat-dialog { width:100%; margin:auto 0 0; border-radius:14px 14px 0 0; padding:12px 12px max(12px,env(safe-area-inset-bottom)); max-height:85dvh; }
+ .movie-chat-dialog input { font-size:16px; }
+ .board-screen-buttons .movie-chat-toggle b { position:absolute; top:0; right:-3px; }
+}
+
+/* Keep the word Chat on phones; only compress when a shared-room header is extremely narrow. */
+@media(max-width:360px) { .board-screen-buttons.has-room-return .movie-chat-toggle span { display:none; } }
+
+/* Non-blocking five-second win effects. No overlay, focus changes or audio. */
+.movie-chat-celebration-name { position:relative; display:inline-block; max-width:100%; color:#674511; background:#fff0bc; border-radius:4px; outline:2px solid #c99549; outline-offset:2px; animation:movie-chat-gold-glow 1s ease-in-out 5; }
+.movie-chat-blackout-name { outline:3px solid #b87512; background:#ffdf83; animation:movie-chat-gold-glow .75s ease-in-out 6; }
+.movie-chat-cheese-burst { position:absolute; inset:0; pointer-events:none; overflow:visible; }
+.movie-chat-cheese-burst span { position:absolute; font-size:14px; opacity:0; top:0; left:50%; animation:movie-chat-cheese-pop 1s ease-out forwards; }
+.movie-chat-cheese-burst span:nth-child(1) { --cheese-x:-32px; --cheese-rotation:-22deg; }
+.movie-chat-cheese-burst span:nth-child(2) { --cheese-x:0px; --cheese-rotation:12deg; animation-delay:.1s; }
+.movie-chat-cheese-burst span:nth-child(3) { --cheese-x:32px; --cheese-rotation:26deg; animation-delay:.2s; }
+.movie-chat-celebration-pulse { position:absolute; inset:0; pointer-events:none; border:2px solid #b87512; border-radius:inherit; animation:movie-chat-gold-glow 1s ease-in-out 5; }
+.movie-chat-blackout-pulse { border-width:3px; animation:movie-chat-gold-glow .75s ease-in-out 6; }
+@keyframes movie-chat-gold-glow { 0%,100% { box-shadow:0 0 0 1px #c99549; } 50% { box-shadow:0 0 0 5px #e8b95277,0 0 12px #c99549; } }
+@keyframes movie-chat-cheese-pop { 0% { opacity:0; transform:translate(-50%,0) scale(.5); } 25% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--cheese-x)),-30px) rotate(var(--cheese-rotation)) scale(.9); } }
+@media(prefers-reduced-motion:reduce) {
+ .movie-chat-celebration-name,.movie-chat-blackout-name,.movie-chat-celebration-pulse,.movie-chat-blackout-pulse { animation:none; box-shadow:none; }
+ .movie-chat-cheese-burst { display:none; }
+}
+/* The manually opened chat panel is non-modal in the feature preview; win
+   notices never open it or steal focus. Its occupied area is user-controlled. */
+.movie-chat-dialog { position:fixed; inset:auto 12px 12px auto; margin:0; z-index:50; }
+@media(max-width:600px) { .movie-chat-dialog { inset:auto 0 0; margin:0; } }
+
+.movie-chat-presets { display:flex; flex-wrap:wrap; gap:5px; }
+.movie-chat-presets button { flex:1 1 auto; font-size:12px; }
+.movie-chat-cooldown { font-size:12px; }

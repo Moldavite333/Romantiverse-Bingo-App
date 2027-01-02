@@ -21,14 +21,14 @@ test('modern clipboard writes full URL',async()=>{
 });
 test('Samsung clipboard denial falls back to selected input and legacy copy',async()=>{
  let selected=false;
- const input={focus(){},select(){selected=true},setSelectionRange(){}};
+ const input={value:link,focus(){},select(){selected=true},setSelectionRange(){}};
  const nav={clipboard:{writeText:async()=>{throw new Error('NotAllowedError')}}};
  assert.equal(await copyRoomInvite(link,{nav,doc:{execCommand:()=>true},input}),'copied');
  assert.equal(selected,true);
 });
 test('when both clipboard methods fail, return manual instead of false success',async()=>{
  let selected=false;
- const input={focus(){},select(){selected=true},setSelectionRange(){}};
+ const input={value:link,focus(){},select(){selected=true},setSelectionRange(){}};
  assert.equal(await copyRoomInvite(link,{nav:{clipboard:{writeText:async()=>{throw Error('blocked')}}},doc:{execCommand:()=>false},input}),'manual');
  assert.equal(selected,true);
 });

@@ -23,6 +23,11 @@ function selectText(input,doc){
 export async function copyRoomInvite(url,{nav=globalThis.navigator,doc=globalThis.document,input=null,timeoutMs=1500}={}){
  const value=new URL(String(url||''));
  if(!['https:','http:'].includes(value.protocol))throw Error('Invalid invitation link');
+ return copyInvitationText(value.href,{nav,doc,input,timeoutMs});
+}
+export async function copyInvitationText(text,{nav=globalThis.navigator,doc=globalThis.document,input=null,timeoutMs=1500}={}){
+ const value=String(text||'');
+ if(!value)throw Error('Invitation is empty');
  // Start BOTH methods during the original click activation. Some Samsung
  // browsers report execCommand('copy') success without updating the clipboard;
  // trying the modern API too avoids trusting that legacy result alone.
@@ -30,11 +35,11 @@ export async function copyRoomInvite(url,{nav=globalThis.navigator,doc=globalThi
  // transient user gesture while the first permission promise is pending.
  let modern=null;
  if(typeof nav?.clipboard?.writeText==='function'){
-  try{modern=Promise.resolve(nav.clipboard.writeText(value.href)).then(()=>true,()=>false)}
+  try{modern=Promise.resolve(nav.clipboard.writeText(value)).then(()=>true,()=>false)}
   catch{modern=Promise.resolve(false)}
  }
  let legacy=false;
- if(selectText(input,doc)){
+ if(input?.value===value&&selectText(input,doc)){
   try{legacy=doc.execCommand?.('copy')===true}catch{}
  }
  // A pending Android permission request must never hold the copy action open forever.
@@ -49,17 +54,19 @@ export async function copyRoomInvite(url,{nav=globalThis.navigator,doc=globalThi
   }finally{clearTimeout(timer)}
  }
  if(legacy)return 'copied';
- selectText(input,doc);
+ if(input?.value===value)selectText(input,doc);
  return 'manual';
 }
-export async function shareRoomInvite(url,movieTitle,{nav=globalThis.navigator,doc=globalThis.document,input=null,collection='Unspecified',theme=''}={}){
+export async function shareRoomInvite(url,movieTitle,{nav=globalThis.navigator,doc=globalThis.document,input=null,collection='Unspecified',theme='',shareTimeoutMs=15000}={}){
  const message=roomInviteMessage(url,movieTitle,collection,theme);
  const title='Romantiverse Bingo — '+String(movieTitle||'Movie Night').slice(0,200);
  if(typeof nav?.share==='function'){
   try{
    // Text includes the link because some Android share targets omit the url field.
-   await nav.share({title,text:message,url:new URL(url).href});
-   return 'shared';
+   let timer;
+   try{
+    return await Promise.race([Promise.resolve(nav.share({title,text:message,url:new URL(url).href})).then(()=> 'shared'),new Promise(resolve=>{timer=setTimeout(()=>resolve('pending'),Math.max(1,Math.min(60000,shareTimeoutMs)))})]);
+   }finally{clearTimeout(timer)}
   }catch(error){if(error?.name==='AbortError')return 'cancelled'}
  }
  return copyRoomInvite(url,{nav,doc,input});
