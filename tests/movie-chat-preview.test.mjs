@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chatMovieKey,chatNickname,chatBody,mergeChatMessages,receiveChat} from '../src/engine/chatState.mjs';
-import {createPreviewChat} from '../src/services/movieChatPreview.mjs';
+import {createPreviewChat,CHAT_PRESETS} from '../src/services/movieChatPreview.mjs';
 const key=chatMovieKey({title:'Venice Kiss',release_year:2027});
 test('movie identity ignores season, game mode, and title casing, but requires a year',()=>{
  assert.equal(key,chatMovieKey({title:'  VENICE   Kiss ',release_year:2027,season:'Winter',mode:'chase'}));
@@ -99,4 +99,32 @@ test('simultaneous wins by different players remain independent and each deliver
  assert.equal(wins.length,2);
  assert.deepEqual(wins.map(m=>[m.author,m.celebration.count]).sort(),[['Jenny',2],['Nick',1]]);
  first.close();second.close();watcher.close();
+});
+
+test('prepared and typed messages share a rate limit, NFC text and emoji are preserved',async()=>{
+ let time=Date.now();const channelFactory=fakeChannels();
+ const a=createPreviewChat({movieKey:key,nickname:'Nick',channelFactory,now:()=>time});
+ const b=createPreviewChat({movieKey:key,nickname:'Jenny',channelFactory,now:()=>time});
+ let received=[];b.subscribe(messages=>received=messages);
+ a.sendPreset('luck');a.send('Family 👨‍👩‍👧‍👦');a.sendPreset('cheesy');
+ assert.equal(a.waitMs(),10000);
+ assert.throws(()=>a.sendPreset('congrats'),/wait/);
+ time+=10000;assert.equal(a.waitMs(),0);
+ a.sendPreset('congrats');await tick();
+ assert.deepEqual(new Set(received.map(m=>m.body)),new Set([CHAT_PRESETS[0].text,'Family 👨‍👩‍👧‍👦',CHAT_PRESETS[2].text,CHAT_PRESETS[3].text]));
+ assert.throws(()=>a.sendPreset('fake'),/prepared/);
+ a.close();b.close();
+});
+test('failed transport never creates a phantom message or consumes a rate slot; retry succeeds',()=>{
+ let fail=false;const channel={postMessage(packet){if(fail&&packet.type==='message')throw Error('closed')},addEventListener(){},removeEventListener(){},close(){}};
+ const chat=createPreviewChat({movieKey:key,nickname:'Fan',channelFactory:()=>channel});
+ let messages=[];chat.subscribe(rows=>messages=rows);
+ fail=true;assert.throws(()=>chat.sendPreset('luck'),/try again/);assert.equal(messages.length,0);assert.equal(chat.waitMs(),0);
+ fail=false;chat.sendPreset('luck');chat.send('Two');chat.send('Three');assert.equal(messages.length,3);assert.ok(chat.waitMs()>0);
+ chat.close();
+});
+test('failed initial connection closes its channel',()=>{
+ let closed=false;
+ assert.throws(()=>createPreviewChat({movieKey:key,nickname:'Fan',channelFactory:()=>({postMessage(){throw Error('broken')},addEventListener(){},removeEventListener(){},close(){closed=true}})}),/connect/);
+ assert.equal(closed,true);
 });

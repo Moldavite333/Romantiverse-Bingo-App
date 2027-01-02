@@ -13,13 +13,13 @@ export function chatNickname(value){
  return name;
 }
 export function chatBody(value){
- const body=String(value??'').normalize('NFC').trim();
- if(!body||Array.from(body).length>300||/[\p{Cc}\p{Cf}]/u.test(body)||/(?:https?:\/\/|www\.)/i.test(body))throw Error('Use 1–300 plain-text characters, without links or control characters.');
+ const body=String(value??'').normalize('NFC').replace(/[\r\n\t]+/g,' ').trim();
+ if(!body||Array.from(body).length>300||/[\p{Cc}\p{Cf}]/u.test(body.replace(/[\u200c\u200d]/g,''))||/(?:https?:\/\/|www\.)/i.test(body))throw Error('Use 1–300 plain-text characters, without links or control characters.');
  return body;
 }
-export function validPreviewMessage(message,movieKey){
- if(!message||message.movieKey!==movieKey||typeof message.id!=='string'||message.id.length>64||typeof message.authorId!=='string'||message.authorId.length>64||
- !Number.isFinite(message.createdAt)||Math.abs(message.createdAt-Date.now())>24*60*60*1000||
+export function validPreviewMessage(message,movieKey,now=Date.now()){
+ if(!message||message.movieKey!==movieKey||typeof message.id!=='string'||!message.id.length||message.id.length>64||typeof message.authorId!=='string'||!message.authorId.length||message.authorId.length>64||
+ !Number.isFinite(message.createdAt)||Math.abs(message.createdAt-now)>24*60*60*1000||
  !['user','bingo'].includes(message.kind)||(message.kind==='bingo'&&!validCelebration(message.celebration)))return false;
  try{return chatNickname(message.author)===message.author&&chatBody(message.body)===message.body}catch{return false}
 }

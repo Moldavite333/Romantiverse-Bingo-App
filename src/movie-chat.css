@@ -55,3 +55,7 @@
    notices never open it or steal focus. Its occupied area is user-controlled. */
 .movie-chat-dialog { position:fixed; inset:auto 12px 12px auto; margin:0; z-index:50; }
 @media(max-width:600px) { .movie-chat-dialog { inset:auto 0 0; margin:0; } }
+
+.movie-chat-presets { display:flex; flex-wrap:wrap; gap:5px; }
+.movie-chat-presets button { flex:1 1 auto; font-size:12px; }
+.movie-chat-cooldown { font-size:12px; }

@@ -2,7 +2,7 @@ import React,{useEffect,useId,useRef,useState} from 'react';
 import {MessageCircle,X,Flag,VolumeX} from 'lucide-react';
 import {chatMovieKey,receiveChat} from './engine/chatState.mjs';
 import {celebrationSnapshot,createCelebrationLedger,CELEBRATION_MS} from './engine/chatCelebrations.mjs';
-import {createPreviewChat} from './services/movieChatPreview.mjs';
+import {createPreviewChat,CHAT_PRESETS} from './services/movieChatPreview.mjs';
 import {readTrayNickname} from './services/cheeseTray.js';
 import './movie-chat.css';
 
@@ -17,6 +17,7 @@ export default function MovieChat({movie,roomNickname='',cardId,marked=[],free=t
 function MovieChatPanel({movieKey,title,roomNickname,cardId,marked,free}){
  const id=useId(),dialog=useRef(null),button=useRef(null),list=useRef(null),transport=useRef(null),unsubscribe=useRef(null);
  const [open,setOpen]=useState(false),[joined,setJoined]=useState(false),[nickname,setNickname]=useState(''),[draft,setDraft]=useState(''),[announce,setAnnounce]=useState(false),[error,setError]=useState(''),[muted,setMuted]=useState([]);
+ const [cooldown,setCooldown]=useState(0);
  const [chat,setChat]=useState({messages:[],unread:[]});
  const openRef=useRef(false),atBottom=useRef(true),mutedRef=useRef([]),readOnNextRender=useRef(false);
  const ledger=useRef(null),activeTimers=useRef(new Map()),consent=useRef(false);
@@ -75,7 +76,7 @@ function MovieChatPanel({movieKey,title,roomNickname,cardId,marked,free}){
  }
  function leave(){
   unsubscribe.current?.();transport.current?.close();transport.current=null;clearCelebrations();setHighlights({});setPulse(null);
-  setJoined(false);setChat({messages:[],unread:[]});setDraft('');setMuted([]);mutedRef.current=[];setAnnounce(false);setError('');
+  setCooldown(0);setJoined(false);setChat({messages:[],unread:[]});setDraft('');setMuted([]);mutedRef.current=[];setAnnounce(false);setError('');
  }
  useEffect(()=>{
   const client=transport.current;
@@ -86,11 +87,24 @@ function MovieChatPanel({movieKey,title,roomNickname,cardId,marked,free}){
    if(event&&client&&transport.current===client&&consent.current){try{client.announce(event)}catch{/* Chat cannot interrupt play. */}}
   });
  },[marked,free,joined,announce]);
- function send(event){
-  event.preventDefault();setError('');
-  try{transport.current?.send(draft);setDraft('');atBottom.current=true;readOnNextRender.current=true}
-  catch(e){setError(e.message)}
+ useEffect(()=>{
+  if(!joined||cooldown<=0)return;
+  const timer=setTimeout(()=>setCooldown(transport.current?.waitMs()||0),Math.min(cooldown,250));
+  return()=>clearTimeout(timer);
+ },[joined,cooldown]);
+ function sendMessage(presetId=null){
+  const client=transport.current;
+  if(!client){setError('Join chat before sending.');return}
+  if(client.waitMs()>0){setCooldown(client.waitMs());return}
+  setError('');
+  try{
+   if(presetId)client.sendPreset(presetId);else{client.send(draft);setDraft('')}
+   atBottom.current=true;readOnNextRender.current=true;
+  }catch(e){setError(e.message)}
+  finally{setCooldown(client.waitMs())}
  }
+ function send(event){event.preventDefault();sendMessage()}
+
  function mute(message){
   const next=transport.current?.mute(message.authorId)||[];mutedRef.current=next;setMuted(next);
   setChat(state=>({...state,unread:state.unread.filter(id=>!state.messages.some(m=>m.id===id&&m.authorId===message.authorId))}));
@@ -126,7 +140,9 @@ function MovieChatPanel({movieKey,title,roomNickname,cardId,marked,free}){
      </article>)}
     </div>
     {unread>0&&<button type="button" className="movie-chat-new" onClick={newest}>{unread} new messages · Jump to latest</button>}
-    <form className="movie-chat-composer" onSubmit={send}><label className="movie-chat-sr" htmlFor={id+'-message'}>Message</label><input id={id+'-message'} placeholder="Type a message…" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={300} autoComplete="off"/><button type="submit" disabled={!draft.trim()}>Send</button></form>
+    <div className="movie-chat-presets" role="group" aria-label="Prepared messages">{CHAT_PRESETS.map(preset=><button type="button" key={preset.id} disabled={cooldown>0} onClick={()=>sendMessage(preset.id)}>{preset.text}</button>)}</div>
+    {cooldown>0&&<p className="movie-chat-cooldown" role="status">Chat cooldown · send again in {Math.ceil(cooldown/1000)}s</p>}
+    <form className="movie-chat-composer" onSubmit={send}><label className="movie-chat-sr" htmlFor={id+'-message'}>Message</label><input id={id+'-message'} placeholder="Type a message…" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={600} autoComplete="off"/><button type="submit" disabled={!draft.trim()||cooldown>0}>Send</button></form>
    </>}
    {error&&<p role="status" className="movie-chat-error">{error}</p>}
   </dialog>

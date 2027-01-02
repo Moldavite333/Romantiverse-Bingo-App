@@ -10,7 +10,7 @@ import {searchCatalog} from './services/catalog.js';
 import {searchPublicMovies} from './services/movieSearch.js';
 import {mergeMovieListings,matchesMovieQuery} from './engine/movieListings.mjs';
 import {approvedMoviePoster} from './engine/posters.mjs';
-import {copyRoomInvite,shareRoomInvite,roomInviteMessage} from './engine/shareRoomInvite.mjs';
+import {copyRoomInvite,copyInvitationText,shareRoomInvite,roomInviteMessage} from './engine/shareRoomInvite.mjs';
 import {normalizeRoomCode,parseRoomInvite,roomInviteUrl} from './engine/roomInvites.mjs';
 import TropeIllustration from './TropeIllustration.jsx';
 import StoryArtwork from './StoryArtwork.jsx';
@@ -75,7 +75,8 @@ const [initial]=useState(()=>startFresh?null:readActiveRoom());
 const [session,setSession]=useState(()=>roomCredentials(initial)),[room,setRoom]=useState(initial?.room||null),[card,setCard]=useState(initial?.card||null),[marks,setMarks]=useState(initial?.marked||[]),[revision,setRevision]=useState(initial?.revision||0),[name,setName]=useState(''),[code,setCode]=useState(()=>startFresh?'':parseRoomInvite(window.location.search)||''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState(false),[connected,setConnected]=useState(false),[memoryError,setMemoryError]=useState('');
 const [selected,setSelected]=useState(null),[theme,setTheme]=useState('Romance'),[hostMode,setHostMode]=useState(mode);
 const [search,setSearch]=useState(''),[remoteMovies,setRemoteMovies]=useState([]),[searching,setSearching]=useState(false),[preview,setPreview]=useState(null),[notice,setNotice]=useState(''),[manualInvite,setManualInvite]=useState(false);
-const inviteInput=useRef(null),markQueue=useRef(null);
+const inviteInput=useRef(null),inviteTextInput=useRef(null),inviteAction=useRef(false),markQueue=useRef(null);
+const [inviteBusy,setInviteBusy]=useState(false);
 const [pendingSquares,setPendingSquares]=useState([]);
 const isHost=Boolean(session&&room?.host_player_id===session.player_id);
 useEffect(()=>{
@@ -117,7 +118,8 @@ let inviteLink='';
 try{if(session?.code)inviteLink=roomInviteUrl(window.location.href,session.code)}catch{}
 const invitationText=inviteLink?roomInviteMessage(inviteLink,room?.movie_title||'Movie Night',room?.movie_collection||'Unspecified',room?.season||''):'';
 async function copyInviteLink(){
- if(!inviteLink)return;
+ if(!inviteLink||inviteAction.current)return;
+ inviteAction.current=true;setInviteBusy(true);
  // Android may leave navigator.clipboard.writeText pending while permission UI
  // is open. Expose a selectable invitation immediately, before any await.
  setManualInvite(true);
@@ -125,20 +127,30 @@ async function copyInviteLink(){
  try{
   const result=await copyRoomInvite(inviteLink,{input:inviteInput.current});
   setNotice(result==='copied'?'Copy attempted. Paste the link to confirm; if it is missing, use Share Invite or the ready-to-send text below.':'Clipboard blocked. Use Share Invite, or long-press the ready-to-send text below.');
- }catch{setError('Copy unavailable. Use Share Invite or long-press the invitation text below.')}
+ }catch{setNotice('Copy unavailable. Use Share Invite or long-press the invitation text below.')}finally{inviteAction.current=false;setInviteBusy(false)}
 }
 async function shareInviteLink(){
- if(!inviteLink)return;
+ if(!inviteLink||inviteAction.current)return;
+ inviteAction.current=true;setInviteBusy(true);
  // Android's native share sheet may hang without resolving. Keep the complete
  // invitation selectable immediately, even while the share promise is pending.
  setManualInvite(true);
  setNotice('Opening sharing… If Android stalls, long-press the invitation text below.');
  try{const result=await shareRoomInvite(inviteLink,room?.movie_title||'Movie Night',{input:inviteInput.current,collection:room?.movie_collection||'Unspecified',theme:room?.season||''});
-  if(result==='shared')setNotice('Android sharing opened.');
+  if(result==='shared')setNotice('Shared to the selected app.');
+  if(result==='pending')setNotice('Sharing did not respond. The invitation is available below; copy it or try again after closing the share sheet.');
   if(result==='cancelled')setNotice('Sharing cancelled. Your invitation link remains available below.');
   if(result==='copied'){setManualInvite(true);setNotice('Copy attempted. Paste to confirm, or use the invitation text below.');}
   if(result==='manual'){setManualInvite(true);setNotice('Sharing and copying are unavailable here. Long-press the invitation text below to copy it.');}
- }catch{setError('Share unavailable. Long-press the link to copy it.')}
+ }catch{setNotice('Share unavailable. Long-press the link to copy it.')}finally{inviteAction.current=false;setInviteBusy(false)}
+}
+async function copyFullInvite(){
+ const field=inviteTextInput.current;
+ if(!invitationText)return;
+ if(!field){setManualInvite(true);setNotice('The ready-to-send invitation is below. Select Copy Invitation Text to copy it.');return}
+ // This action stays usable even if native sharing is pending.
+ try{const result=await copyInvitationText(invitationText,{input:field});setNotice(result==='copied'?'Invitation copy attempted. Paste to confirm the complete message.':'Clipboard unavailable. Long-press the selected invitation to copy it.')}
+ catch{setNotice('Copy unavailable. Long-press the invitation text below.')}
 }
 const trackedRoom = useRef(null);
 useEffect(() => {
@@ -221,8 +233,8 @@ return <section className={'panel multiplayer'+(session?' has-session':'')}><div
  <div className={'live-game-layout '+(room?.status==='playing'?'is-playing':'')}><aside className="room-console"><div className="room-header"><div><small>YOUR ROOM CODE</small><strong>{session.code}</strong></div><div><button onClick={()=>document.getElementById('shared-bingo-card')?.scrollIntoView({block:'start',behavior:'smooth'})}>Back to my card</button><button type="button" onClick={leaveToSetup}>Start or Join Another Game</button><button onClick={leave}>{card?'Back to Saved Games':'Leave This Device'}</button></div></div>
  {inviteLink&&<details className="room-invite" open={room?.status==='lobby'}><summary>Invite friends to this game</summary><label htmlFor="room-invite-url">Invite friends with this unique room link</label>
   <input ref={inviteInput} id="room-invite-url" aria-label="Room invitation link" readOnly value={inviteLink} onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()}/>
-  <div className="room-invite-controls"><button className="primary" type="button" onClick={copyInviteLink}>Copy Invite Link</button><button type="button" onClick={shareInviteLink}>Share Invite</button><button type="button" onClick={()=>{setManualInvite(true);setNotice("Use the selectable invitation text below if Samsung blocks copying.");}}>Copy Manually</button></div>
-  {manualInvite&&<div className="room-invite-fallback" role="group" aria-label="Manual invitation text"><label htmlFor="room-invite-message">Ready-to-send invitation — long-press to copy</label><textarea id="room-invite-message" readOnly rows={4} value={invitationText} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()}/><button type="button" onClick={()=>{const el=document.getElementById('room-invite-message');el?.focus();el?.select()}}>Select Invitation Text</button></div>}
+  <div className="room-invite-controls"><button className="primary" type="button" disabled={inviteBusy} onClick={copyInviteLink}>Copy Invite Link</button><button type="button" disabled={inviteBusy} onClick={shareInviteLink}>Share Invite</button><button type="button" onClick={()=>{setManualInvite(true);setNotice("Use the selectable invitation text below if Samsung blocks copying.");}}>Copy Manually</button></div>
+  {manualInvite&&<div className="room-invite-fallback" role="group" aria-label="Manual invitation text"><label htmlFor="room-invite-message">Ready-to-send invitation — long-press to copy</label><textarea ref={inviteTextInput} id="room-invite-message" readOnly rows={4} value={invitationText} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()}/><button type="button" onClick={()=>{const el=document.getElementById('room-invite-message');el?.focus();el?.select()}}>Select Invitation Text</button><button type="button" onClick={copyFullInvite}>Copy Invitation Text</button></div>}
   <p className="fineprint">On Samsung, Share Invite opens Android sharing when supported. If copying is blocked, the complete invitation text appears above. The URL contains only the room code, never your private session token.</p>
  </details>}
  <p><strong>{room?.movie_title||'Loading movie…'}</strong> · {room?.status||'connecting'}</p>

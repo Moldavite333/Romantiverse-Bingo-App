@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {copyRoomInvite,shareRoomInvite,roomInviteMessage} from '../src/engine/shareRoomInvite.mjs';
+import {copyRoomInvite,copyInvitationText,shareRoomInvite,roomInviteMessage} from '../src/engine/shareRoomInvite.mjs';
 
 const url='https://moldavite333.github.io/Romantiverse-Bingo-App/?room=W8LB8BE';
 function legacyCopy(result=false){
@@ -44,4 +44,21 @@ test('Invitation does not manufacture a movie collection',()=>{
  const message=roomInviteMessage(url,'Unknown Title','Unspecified','Christmas');
  assert.doesNotMatch(message,/Christmas collection/);
  assert.match(message,/Bingo theme: Christmas/);
+});
+
+test('stalled native sharing settles without claiming success or copying unexpectedly',async()=>{
+ let copied=0;
+ const nav={share:()=>new Promise(()=>{}),clipboard:{writeText:()=>{copied++}}};
+ assert.equal(await shareRoomInvite(url,'Autumn Dreams',{nav,shareTimeoutMs:25}),'pending');
+ assert.equal(copied,0);
+});
+test('copy the complete prepared invitation, not just the room link',async()=>{
+ const message=roomInviteMessage(url,'Autumn Dreams','Fall','Fall');
+ let copied='';
+ assert.equal(await copyInvitationText(message,{nav:{clipboard:{writeText:async value=>copied=value}}}),'copied');
+ assert.equal(copied,message);
+});
+test('legacy copy never reports success when the selected field holds different text',async()=>{
+ const {input,doc}=legacyCopy(true);
+ assert.equal(await copyInvitationText('Full message',{nav:{},doc,input}),'manual');
 });
