@@ -1,6 +1,7 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {MessageCircle,X,Flag,VolumeX} from 'lucide-react';
-import {chatMovieKey,receiveChat,shouldAnnounce} from './engine/chatState.mjs';
+import {chatMovieKey,receiveChat} from './engine/chatState.mjs';
+import {celebrationSnapshot,createCelebrationLedger,CELEBRATION_MS} from './engine/chatCelebrations.mjs';
 import {createPreviewChat} from './services/movieChatPreview.mjs';
 import {readTrayNickname} from './services/cheeseTray.js';
 import './movie-chat.css';
@@ -8,42 +9,63 @@ import './movie-chat.css';
 // Only explicitly flagged builds can render the preview. No backend is configured.
 export const movieChatPreviewEnabled=import.meta.env.VITE_MOVIE_CHAT_PREVIEW==='true' &&
  typeof location!=='undefined' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-export default function MovieChat({movie,roomNickname='',won=false}){
+export default function MovieChat({movie,roomNickname='',cardId,marked=[],free=true}){
  if(!movieChatPreviewEnabled)return null;
  const movieKey=chatMovieKey(movie);
- return movieKey?<MovieChatPanel key={movieKey} movieKey={movieKey} title={movie.title} roomNickname={roomNickname} won={won}/>:null;
+ return movieKey&&cardId?<MovieChatPanel key={movieKey+':'+cardId} movieKey={movieKey} title={movie.title} roomNickname={roomNickname} cardId={cardId} marked={marked} free={free}/>:null;
 }
-function MovieChatPanel({movieKey,title,roomNickname,won}){
+function MovieChatPanel({movieKey,title,roomNickname,cardId,marked,free}){
  const id=useId(),dialog=useRef(null),button=useRef(null),list=useRef(null),transport=useRef(null),unsubscribe=useRef(null);
  const [open,setOpen]=useState(false),[joined,setJoined]=useState(false),[nickname,setNickname]=useState(''),[draft,setDraft]=useState(''),[announce,setAnnounce]=useState(false),[error,setError]=useState(''),[muted,setMuted]=useState([]);
  const [chat,setChat]=useState({messages:[],unread:[]});
- const openRef=useRef(false),atBottom=useRef(true),mutedRef=useRef([]),previousWon=useRef(won),announced=useRef(false),readOnNextRender=useRef(false);
+ const openRef=useRef(false),atBottom=useRef(true),mutedRef=useRef([]),readOnNextRender=useRef(false);
+ const ledger=useRef(null),activeTimers=useRef(new Map()),consent=useRef(false);
+ const [highlights,setHighlights]=useState({}),[pulse,setPulse]=useState(null);
+ if(!ledger.current){let storage;try{storage=globalThis.localStorage}catch{}ledger.current=createCelebrationLedger({cardId,storage})}
+ consent.current=joined&&announce;
+ function celebrate(messages,client){
+  for(const message of messages){
+   if(message.kind!=='bingo'||mutedRef.current.includes(message.authorId))continue;
+   if(activeTimers.current.has(message.id))continue;
+   setHighlights(old=>({...old,[message.id]:true}));
+   if(message.authorId!==client.authorId&&!openRef.current)setPulse(message);
+   const timer=setTimeout(()=>{activeTimers.current.delete(message.id);setHighlights(old=>{const next={...old};delete next[message.id];return next});setPulse(old=>old?.id===message.id?null:old)},CELEBRATION_MS);
+   activeTimers.current.set(message.id,timer);
+  }
+ }
+ function clearCelebrations(){for(const timer of activeTimers.current.values())clearTimeout(timer);activeTimers.current.clear()}
  function closePanel(){openRef.current=false;setOpen(false);dialog.current?.close();button.current?.focus({preventScroll:true})}
  function openPanel(){
   if(!joined)setNickname(roomNickname||readTrayNickname()||'');
-  setError('');openRef.current=true;atBottom.current=true;setOpen(true);readOnNextRender.current=true;
+  setError('');setPulse(null);openRef.current=true;atBottom.current=true;setOpen(true);readOnNextRender.current=true;
  }
  useEffect(()=>{
-  if(open&&!dialog.current?.open)dialog.current?.showModal();
+  if(!open)return;
+  if(!dialog.current?.open)dialog.current?.show();
+  const handleEscape=event=>{if(event.key==='Escape'&&dialog.current?.open){event.preventDefault();event.stopImmediatePropagation();closePanel()}};
+  document.addEventListener('keydown',handleEscape,true);
+  return()=>document.removeEventListener('keydown',handleEscape,true);
  },[open]);
  useEffect(()=>{
-  if(open&&atBottom.current&&list.current){list.current.scrollTop=list.current.scrollHeight;
-   if(readOnNextRender.current){readOnNextRender.current=false;setChat(state=>state.unread.length?{...state,unread:[]}:state)}
+  if(open&&atBottom.current&&list.current&&readOnNextRender.current){list.current.scrollTop=list.current.scrollHeight;
+   readOnNextRender.current=false;setChat(state=>state.unread.length?{...state,unread:[]}:state)
   }
  },[open,chat.messages]);
  useEffect(()=>{
   function visibility(){if(document.visibilityState==='visible'&&openRef.current&&atBottom.current)setChat(state=>({...state,unread:[]}))}
   document.addEventListener('visibilitychange',visibility);
-  return()=>{document.removeEventListener('visibilitychange',visibility);unsubscribe.current?.();transport.current?.close()}
+  return()=>{document.removeEventListener('visibilitychange',visibility);unsubscribe.current?.();transport.current?.close();clearCelebrations()}
  },[]);
  function join(event){
   event.preventDefault();setError('');
   try{
    const client=createPreviewChat({movieKey,nickname});
-   transport.current=client;previousWon.current=won;announced.current=won;
-   unsubscribe.current=client.subscribe((messages,history)=>{
+   transport.current=client;
+   ledger.current.observe(celebrationSnapshot(marked,free),false);
+   unsubscribe.current=client.subscribe((messages,history,fresh=[])=>{
+    if(!history){celebrate(fresh,client);if(openRef.current&&atBottom.current&&fresh.some(message=>message.kind==='user'))readOnNextRender.current=true;}
     setChat(state=>{
-     const readNow=openRef.current&&atBottom.current&&document.visibilityState==='visible';
+     const readNow=openRef.current&&atBottom.current&&document.visibilityState==='visible'&&!fresh.some(message=>message.kind==='bingo');
      const next=receiveChat(state,messages,{selfId:client.authorId,readNow,muted:mutedRef.current});
      return history&&!readNow?{...next,unread:state.unread.filter(id=>next.messages.some(m=>m.id===id))}:next;
     })
@@ -52,14 +74,18 @@ function MovieChatPanel({movieKey,title,roomNickname,won}){
   }catch(e){setError(e.message)}
  }
  function leave(){
-  unsubscribe.current?.();transport.current?.close();transport.current=null;
+  unsubscribe.current?.();transport.current?.close();transport.current=null;clearCelebrations();setHighlights({});setPulse(null);
   setJoined(false);setChat({messages:[],unread:[]});setDraft('');setMuted([]);mutedRef.current=[];setAnnounce(false);setError('');
  }
  useEffect(()=>{
-  const publish=shouldAnnounce({enabled:joined&&announce,won,previousWon:previousWon.current,alreadyAnnounced:announced.current});
-  previousWon.current=won;
-  if(publish){announced.current=true;try{transport.current?.announce()}catch{/* Preview chat never affects gameplay. */}}
- },[won,joined,announce]);
+  const client=transport.current;
+  const optedIn=joined&&announce;
+  // The serialized ledger consumes every distinct line, even while opted out.
+  // No game logic waits for chat; do not publish if the user left meanwhile.
+  ledger.current.observe(celebrationSnapshot(marked,free),optedIn).then(event=>{
+   if(event&&client&&transport.current===client&&consent.current){try{client.announce(event)}catch{/* Chat cannot interrupt play. */}}
+  });
+ },[marked,free,joined,announce]);
  function send(event){
   event.preventDefault();setError('');
   try{transport.current?.send(draft);setDraft('');atBottom.current=true;readOnNextRender.current=true}
@@ -78,6 +104,7 @@ function MovieChatPanel({movieKey,title,roomNickname,won}){
  const unread=chat.unread.length;
  return <div className="movie-chat-control">
   <button ref={button} type="button" className="movie-chat-toggle" aria-label={unread?'Movie Chat, '+unread+' unread messages':'Movie Chat'} aria-expanded={open} aria-controls={id} aria-haspopup="dialog" onClick={openPanel} title="Movie Chat — local preview">
+   {pulse&&!open&&<span key={pulse.id} className={'movie-chat-celebration-pulse'+(pulse.celebration.blackout?' movie-chat-blackout-pulse':'')} aria-hidden="true"/>}
    <MessageCircle size={18} aria-hidden="true"/><span>Chat</span>{unread>0&&<b aria-label={unread+' unread messages'}>{unread>99?'99+':unread}</b>}
   </button>
   <dialog ref={dialog} id={id} className="movie-chat-dialog" aria-labelledby={id+'-title'} onCancel={event=>{event.preventDefault();closePanel()}} onClose={()=>{openRef.current=false;setOpen(false)}}>
@@ -86,14 +113,14 @@ function MovieChatPanel({movieKey,title,roomNickname,won}){
    {!joined?<form className="movie-chat-join" onSubmit={join}>
     <p>In the future, movie chat will be public across independent Bingo cards. This preview sends no data to the website or Supabase.</p>
     <label htmlFor={id+'-nickname'}>Nickname</label><input id={id+'-nickname'} value={nickname} onChange={e=>setNickname(e.target.value)} maxLength={32} required autoComplete="off"/>
-    <label><input type="checkbox" checked={announce} onChange={e=>setAnnounce(e.target.checked)}/> Announce my Bingo in this preview</label>
+    <label><input type="checkbox" checked={announce} onChange={e=>setAnnounce(e.target.checked)}/> Announce my Bingos in this preview</label>
     <button type="submit">Join preview chat</button>
    </form>:<>
     <div className="movie-chat-meta"><span>Playing as <strong>{transport.current?.author}</strong></span><button type="button" onClick={leave}>Leave chat</button></div>
     <div ref={list} className="movie-chat-history" role="log" aria-live="polite" aria-label="Movie chat messages" onScroll={trackScroll}>
      {chat.messages.length===0&&<p>No messages yet. Open this same preview in another tab to test a conversation.</p>}
      {chat.messages.filter(m=>!muted.includes(m.authorId)).map(message=><article key={message.id} className={'movie-chat-message '+(message.kind==='bingo'?'movie-chat-win':'')}>
-      <div><strong>{message.author}</strong><time dateTime={new Date(message.createdAt).toISOString()}>{new Date(message.createdAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</time></div>
+      <div><strong className={highlights[message.id]?'movie-chat-celebration-name'+(message.celebration?.blackout?' movie-chat-blackout-name':''):undefined}>{message.author}{highlights[message.id]&&<span className="movie-chat-cheese-burst" aria-hidden="true"><span>🧀</span><span>🧀</span><span>🧀</span></span>}</strong><time dateTime={new Date(message.createdAt).toISOString()}>{new Date(message.createdAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</time></div>
       <p>{message.body}</p>
       {message.authorId!==transport.current?.authorId&&<div className="movie-chat-message-actions"><button type="button" onClick={()=>setError(transport.current?.report())} aria-label={'Report message by '+message.author}><Flag size={14}/> Report</button><button type="button" onClick={()=>mute(message)} aria-label={'Mute '+message.author}><VolumeX size={14}/> Mute</button></div>}
      </article>)}

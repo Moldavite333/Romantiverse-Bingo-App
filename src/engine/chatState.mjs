@@ -1,3 +1,4 @@
+import {validCelebration} from './chatCelebrations.mjs';
 // Chat state is independent of game state. No card or game-room credentials.
 export const CHAT_LIMIT=100;
 export function chatMovieKey(movie){
@@ -19,7 +20,7 @@ export function chatBody(value){
 export function validPreviewMessage(message,movieKey){
  if(!message||message.movieKey!==movieKey||typeof message.id!=='string'||message.id.length>64||typeof message.authorId!=='string'||message.authorId.length>64||
  !Number.isFinite(message.createdAt)||Math.abs(message.createdAt-Date.now())>24*60*60*1000||
- !['user','bingo'].includes(message.kind))return false;
+ !['user','bingo'].includes(message.kind)||(message.kind==='bingo'&&!validCelebration(message.celebration)))return false;
  try{return chatNickname(message.author)===message.author&&chatBody(message.body)===message.body}catch{return false}
 }
 export function mergeChatMessages(existing,incoming,limit=CHAT_LIMIT){
@@ -33,7 +34,4 @@ export function receiveChat(state,incoming,{selfId,readNow=false,muted=[]}={}){
  const allowed=new Set(messages.map(m=>m.id));
  const unread=readNow?[]:[...new Set([...state.unread,...messages.filter(m=>!oldIds.has(m.id)&&m.authorId!==selfId&&!muted.includes(m.authorId)).map(m=>m.id)])].filter(id=>allowed.has(id));
  return {messages,unread};
-}
-export function shouldAnnounce({enabled,won,previousWon,alreadyAnnounced}){
- return Boolean(enabled&&won&&!previousWon&&!alreadyAnnounced);
 }

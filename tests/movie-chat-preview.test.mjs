@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {chatMovieKey,chatNickname,chatBody,mergeChatMessages,receiveChat,shouldAnnounce} from '../src/engine/chatState.mjs';
+import {chatMovieKey,chatNickname,chatBody,mergeChatMessages,receiveChat} from '../src/engine/chatState.mjs';
 import {createPreviewChat} from '../src/services/movieChatPreview.mjs';
 const key=chatMovieKey({title:'Venice Kiss',release_year:2027});
 test('movie identity ignores season, game mode, and title casing, but requires a year',()=>{
@@ -30,10 +30,6 @@ test('unread tracks other authors only, ignores duplicate and muted messages, cl
  assert.deepEqual(receiveChat(state,[msg('other','2')],{selfId:'1'}).unread,['other']);
  assert.deepEqual(receiveChat(state,[],{selfId:'1',readNow:true}).unread,[]);
 });
-test('Bingo announcement is opt-in, transition-only, and deduplicated',()=>{
- assert.equal(shouldAnnounce({enabled:true,won:true,previousWon:false,alreadyAnnounced:false}),true);
- for(const overrides of [{enabled:false},{won:false},{previousWon:true},{alreadyAnnounced:true}])assert.equal(shouldAnnounce({enabled:true,won:true,previousWon:false,alreadyAnnounced:false,...overrides}),false);
-});
 function fakeChannels(){
  const rooms=new Map();
  return name=>{
@@ -54,7 +50,7 @@ test('two independent preview clients for one movie exchange messages, another m
  await tick();assert.equal(seen[0].body,'Almost a kiss!');assert.equal(seen.length,1);assert.equal(unrelated.length,0);
  const third=createPreviewChat({movieKey:key,nickname:'Third',channelFactory,idFactory});let history=[];third.subscribe(messages=>history=messages);
  await tick();assert.equal(history.length,1);
- first.announce();await tick();assert.equal(seen[1].kind,'bingo');assert.match(seen[1].body,/self-reported/);
+ first.announce({id:'win-1',count:1,blackout:false,first:true});await tick();assert.equal(seen[1].kind,'bingo');assert.match(seen[1].body,/self-reported/);
  second.close();first.send('Closed');await tick();assert.equal(seen.length,2);
  first.close();third.close();other.close();
 });
@@ -73,4 +69,18 @@ test('preview is explicitly opt-in and integrated only in board controls',()=>{
  assert.doesNotMatch(component,/dangerouslySetInnerHTML/);
  assert.doesNotMatch(transport,/fetch\(|localStorage|sessionStorage/);
  assert.match(board,/<MovieChat movie=\{chatMovie\}/);
+});
+
+test('rapid distinct milestones are not throttled by ordinary chat, and repeated event IDs do not reanimate',async()=>{
+ const channelFactory=fakeChannels();let n=0;const idFactory=()=>String(++n);
+ const first=createPreviewChat({movieKey:key,nickname:'Nick',channelFactory,idFactory});
+ const second=createPreviewChat({movieKey:key,nickname:'Jenny',channelFactory,idFactory});
+ let live=[];second.subscribe((messages,history,fresh)=>{if(!history)live.push(...fresh)});
+ for(let i=0;i<5;i++)first.announce({id:'milestone-'+i,count:1,blackout:false,first:i===0});
+ first.announce({id:'milestone-0',count:1,blackout:false,first:true});
+ await tick();assert.equal(live.length,5);
+ const third=createPreviewChat({movieKey:key,nickname:'Other',channelFactory,idFactory});
+ let replay=[];third.subscribe((messages,history,fresh)=>replay.push(...fresh));
+ await tick();assert.equal(replay.length,0);
+ first.close();second.close();third.close();
 });

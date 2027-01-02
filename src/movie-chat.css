@@ -34,3 +34,24 @@
 
 /* Keep the word Chat on phones; only compress when a shared-room header is extremely narrow. */
 @media(max-width:360px) { .board-screen-buttons.has-room-return .movie-chat-toggle span { display:none; } }
+
+/* Non-blocking five-second win effects. No overlay, focus changes or audio. */
+.movie-chat-celebration-name { position:relative; display:inline-block; max-width:100%; color:#674511; background:#fff0bc; border-radius:4px; outline:2px solid #c99549; outline-offset:2px; animation:movie-chat-gold-glow 1s ease-in-out 5; }
+.movie-chat-blackout-name { outline:3px solid #b87512; background:#ffdf83; animation:movie-chat-gold-glow .75s ease-in-out 6; }
+.movie-chat-cheese-burst { position:absolute; inset:0; pointer-events:none; overflow:visible; }
+.movie-chat-cheese-burst span { position:absolute; font-size:14px; opacity:0; top:0; left:50%; animation:movie-chat-cheese-pop 1s ease-out forwards; }
+.movie-chat-cheese-burst span:nth-child(1) { --cheese-x:-32px; --cheese-rotation:-22deg; }
+.movie-chat-cheese-burst span:nth-child(2) { --cheese-x:0px; --cheese-rotation:12deg; animation-delay:.1s; }
+.movie-chat-cheese-burst span:nth-child(3) { --cheese-x:32px; --cheese-rotation:26deg; animation-delay:.2s; }
+.movie-chat-celebration-pulse { position:absolute; inset:0; pointer-events:none; border:2px solid #b87512; border-radius:inherit; animation:movie-chat-gold-glow 1s ease-in-out 5; }
+.movie-chat-blackout-pulse { border-width:3px; animation:movie-chat-gold-glow .75s ease-in-out 6; }
+@keyframes movie-chat-gold-glow { 0%,100% { box-shadow:0 0 0 1px #c99549; } 50% { box-shadow:0 0 0 5px #e8b95277,0 0 12px #c99549; } }
+@keyframes movie-chat-cheese-pop { 0% { opacity:0; transform:translate(-50%,0) scale(.5); } 25% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--cheese-x)),-30px) rotate(var(--cheese-rotation)) scale(.9); } }
+@media(prefers-reduced-motion:reduce) {
+ .movie-chat-celebration-name,.movie-chat-blackout-name,.movie-chat-celebration-pulse,.movie-chat-blackout-pulse { animation:none; box-shadow:none; }
+ .movie-chat-cheese-burst { display:none; }
+}
+/* The manually opened chat panel is non-modal in the feature preview; win
+   notices never open it or steal focus. Its occupied area is user-controlled. */
+.movie-chat-dialog { position:fixed; inset:auto 12px 12px auto; margin:0; z-index:50; }
+@media(max-width:600px) { .movie-chat-dialog { inset:auto 0 0; margin:0; } }

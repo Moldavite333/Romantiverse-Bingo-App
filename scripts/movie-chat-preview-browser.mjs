@@ -47,7 +47,7 @@ try{
  async function join(page,nickname,announce=false){
   await page.getByRole('button',{name:'Movie Chat',exact:true}).click();
   await page.getByRole('textbox',{name:'Nickname'}).fill(nickname);
-  if(announce)await page.getByRole('checkbox',{name:'Announce my Bingo in this preview'}).check();
+  if(announce)await page.getByRole('checkbox',{name:'Announce my Bingos in this preview'}).check();
   await page.getByRole('button',{name:'Join preview chat'}).click();
   await page.getByRole('textbox',{name:'Message',exact:true}).waitFor();
  }
@@ -69,11 +69,59 @@ try{
  assert.equal(await mobile.locator('.movie-chat-dialog').evaluate(d=>d.open),false);
  assert.equal(await mobile.locator('.game-table.board-screen').count(),1);
  const squares=mobile.locator('.board .square');
+ // First win: observer has chat open, sender never receives blocking popup.
  for(let i=0;i<5;i++)if(await squares.nth(i).isEnabled())await squares.nth(i).click();
- await desktop.getByRole('log').getByText('Just got BINGO! (preview, self-reported)',{exact:true}).waitFor();
- assert.equal(await desktop.getByRole('log').getByText('Just got BINGO! (preview, self-reported)',{exact:true}).count(),1);
+ const log=desktop.getByRole('log');
+ await log.getByText('Just got BINGO! (preview, self-reported)',{exact:true}).waitFor();
+ await desktop.locator('.movie-chat-celebration-name').waitFor();
+ assert.equal(await mobile.locator('.win-celebration[open]').count(),0);
+ // A non-modal open chat still permits marking an unobscured board square.
+ await desktop.locator('.board .square').nth(1).click();
+ assert.equal(await desktop.locator('.board .square').nth(1).getAttribute('aria-pressed'),'true');
+ await desktop.screenshot({path:'artifacts/movie-chat-celebration-desktop.png'});
+ await desktop.getByRole('button',{name:'Close movie chat'}).click();
+ // Re-mark the same line, then score an additional new line without stopping.
+ await squares.nth(0).click();await squares.nth(0).click();
+ for(let i=5;i<10;i++)await squares.nth(i).click();
+ await desktop.locator('.movie-chat-celebration-pulse').waitFor();
+ assert.equal(await desktop.locator('.movie-chat-dialog[open]').count(),0);
+ await desktop.locator('.board .square').nth(0).click();
+ assert.equal(await desktop.locator('.board .square').nth(0).getAttribute('aria-pressed'),'true');
+ await desktop.getByRole('button',{name:/Movie Chat, .* unread messages/}).click();
+ await log.getByText('Just got another BINGO! (preview, self-reported)',{exact:true}).waitFor();
+ assert.equal(await log.getByText('Just got BINGO! (preview, self-reported)',{exact:true}).count(),1);
+ // Reduced motion disables animations but preserves golden highlight.
+ await desktop.emulateMedia({reducedMotion:'reduce'});
+ const highlight=desktop.locator('.movie-chat-celebration-name').last();
+ assert.equal(await highlight.evaluate(el=>getComputedStyle(el).animationName),'none');
+ assert.equal(await highlight.locator('.movie-chat-cheese-burst').evaluate(el=>getComputedStyle(el).display),'none');
+ // Additional lines, then final square completes multiple lines and blackout.
+ for(let i=10;i<25;i++)if(await squares.nth(i).isEnabled())await squares.nth(i).click();
+ await log.getByText(/Achieved a Cheesy Blackout!/).waitFor();
+ assert.equal(await log.getByText(/Achieved a Cheesy Blackout!/).count(),1);
+ await desktop.getByRole('button',{name:'Close movie chat'}).click();
+ await mobile.waitForFunction(()=>JSON.parse(localStorage.getItem('romantiverse-v2')||'{}').marked?.length===25);
+ const originalCard=await mobile.evaluate(()=>localStorage.getItem('romantiverse-v2'));
+ // A newly opened history session must not animate historical messages.
+ const historyPage=await play('Venice Kiss',900);
+ await join(historyPage,'MovieFan');
+ await historyPage.getByRole('log').getByText(/Achieved a Cheesy Blackout!/).waitFor();
+ assert.equal(await historyPage.locator('.movie-chat-celebration-name').count(),0);
+ assert.equal(await historyPage.locator('.movie-chat-celebration-pulse').count(),0);
+ // Refresh and rejoin the sender; old lines must not be announced again.
+ await mobile.evaluate(card=>localStorage.setItem('romantiverse-v2',card),originalCard);
+ await mobile.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ const myCard=mobile.getByRole('button',{name:'My Card',exact:true});
+ if(await myCard.isVisible()&&await myCard.isEnabled())await myCard.click();
+ await mobile.locator('.game-table').waitFor();
+ await join(mobile,'Jenny',true);
+ await mobile.getByRole('button',{name:'Close movie chat'}).click();
+ await mobile.locator('.board .square').nth(0).click();await mobile.locator('.board .square').nth(0).click();
+ await desktop.locator('.movie-chat-toggle').click();
+ await mobile.waitForTimeout(500);
+ assert.equal(await log.getByText(/Achieved a Cheesy Blackout!/).count(),1);
  assert.equal(await squares.count(),25);
  assert.deepEqual(errors,[]);
  await writeFile('artifacts/movie-chat-preview-asset-paths.json',JSON.stringify([...localArt],null,2));
- console.log('Movie Chat preview: mobile, desktop, same-movie messages, unread, Escape, marking and one Bingo announcement passed.');
+ console.log('Movie Chat preview: mobile, desktop, same-movie messages, unread, repeated lines, blackout, reduced motion, reload and non-blocking marking passed.');
 }finally{await browser?.close();await new Promise(ok=>server.close(ok))}
