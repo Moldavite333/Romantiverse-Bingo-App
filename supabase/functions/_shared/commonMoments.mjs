@@ -29,3 +29,17 @@ export function commonMomentWeight(label){const key=String(label||'').trim().toL
 export function weightedMoments(items,rng,label=item=>item.label){
  return items.map(item=>({item,rank:-Math.log(Math.max(Number.EPSILON,rng()))/commonMomentWeight(label(item))})).sort((a,b)=>a.rank-b.rank).map(row=>row.item);
 }
+
+// Carnival in Venice is a winter setting. Deal from the existing illustrated
+// reunion and celebration squares instead of predicting a snowbound getaway.
+// Match by exact year and title so the lightweight HQ feed and invitations work too.
+const veniceCarnival = new Set([
+ 'An old flame reappears', 'Unexpected reunion', 'Second chance at love',
+ 'Career versus love dilemma', 'Two people are forced to spend time together',
+ 'A surprise invitation', 'A special celebration', 'A shared tradition',
+ 'First dance', 'A romantic getaway', 'An unexpected phone call',
+ 'The almost-kiss', 'A stranger knows exactly what to say', 'A cozy sweater'
+]);
+export function winterPicks(title, year) {
+ return year === 2027 && typeof title === 'string' && title.trim().toLowerCase() === 'venice kiss' ? veniceCarnival : null;
+}

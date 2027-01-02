@@ -1,4 +1,4 @@
-import {commonMomentWeight} from '../../supabase/functions/_shared/commonMoments.mjs';
+import {commonMomentWeight,winterPicks} from '../../supabase/functions/_shared/commonMoments.mjs';
 import newSeasons from '../art/new-seasons.json' with {type:'json'};
 import evergreen from '../art/evergreen-tropes.json' with {type:'json'};
 import {factKeywords} from './storyFacts.mjs';
@@ -86,13 +86,17 @@ export function inferSeason(movie){if(movie?.season==='Romance'||movie?.season==
 export function analyzeMovie(movie){
  const title=String(movie?.title||'').slice(0,250),synopsis=String(movie?.synopsis||movie?.description||'').slice(0,6000),season=inferSeason(movie);
  const text=norm(title+' '+synopsis+' '+factKeywords(movie?.story_facts).join(' ')), wordset=tokens(text);
- const cheese=(['Spring','Summer','Romance','Winter'].includes(season)?[...evergreen,...CHEESE]:CHEESE).filter(t=>season!=='Winter'||t.id!=='decorating').map(t=>{
+ const general=['Spring','Summer','Romance','Winter'].includes(season)?[...evergreen,...CHEESE]:CHEESE;
+ const picks=season==='Winter'?winterPicks(movie?.title,movie?.release_year):null;
+ const winter=picks?[...general,...WINTER_TROPES].filter(t=>picks.has(t.label)):WINTER_TROPES;
+ // A moment can only be dealt from one pool, even at extreme mix settings.
+ const cheese=general.filter(t=>season!=='Winter'||(t.id!=='decorating'&&!picks?.has(t.label))).map(t=>{
  const signals=[...t.signals,...(aliases[t.id]||[]),...(FACT_TROPE_HINTS[t.id]||[])];
  const hits=signals.filter(s=>{const term=norm(s);return term.includes(' ')?(' '+text+' ').includes(' '+term+' '):wordset.has(term)});
  const confidence=Math.min(.94,Math.max(.25,t.weight+(hits.length?Math.min(.16,.06*hits.length):-.22)));
  return {...t,category:'cheese',confidence,reason:hits.length?'Story fact/title clues: '+hits.slice(0,4).join(', '):'Genre prediction only — no supporting plot clue',evidence:hits.length?'synopsis':'prediction',observable_trigger:t.label,verified:false};
  }).sort((a,b)=>b.confidence-a.confidence||a.id.localeCompare(b.id));
- const seasonal=(season==='Winter'?WINTER_TROPES:(SEASONAL[season]||[]).map((label,i)=>({id:'season-'+season+'-'+i,label}))).map(({id,label})=>{
+ const seasonal=(season==='Winter'?winter:(SEASONAL[season]||[]).map((label,i)=>({id:'season-'+season+'-'+i,label}))).map(({id,label})=>{
  const meaningful=norm(label).split(' ').filter(w=>w.length>3&&!stop.has(w));
  const hits=meaningful.filter(w=>wordset.has(w));
  return {id,label,category:'seasonal',confidence:Math.min(.86,.53+hits.length*.09),reason:hits.length?'Story fact/title topic overlap: '+hits.join(', '):'Seasonal convention — not confirmed',evidence:'prediction',verified:false,observable_trigger:label};

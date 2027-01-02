@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20",
+  "updated_at": "2027-01-01",
   "source": "Editorial title listings; release years, distributors and seasons require independent verification. No inferred scene evidence.",
   "movies": [
     {
@@ -3012,6 +3012,32 @@
       "source_name": "Hallmark Channel official title/year reference",
       "source_url": "https://www.hallmarkchannel.com/winterfest/new-movies-2020",
       "network": "Hallmark Channel",
+      "is_demo": false
+    },
+    {
+      "id": "editorial-venice-kiss-2027",
+      "title": "Venice Kiss",
+      "release_year": 2027,
+      "release_date": "2027-01-02",
+      "season": "Winter",
+      "network": "Hallmark Channel",
+      "source_url": "https://www.hallmarkchannel.com/winter-escape/winter-escape-2027-movies",
+      "source_name": "Hallmark Channel official Winter Escape 2027 schedule",
+      "season_source_url": "https://entertainmentnow.com/hallmark/lacey-chabert-josh-bowman-venice-kiss/",
+      "story_facts": {
+        "setting": [],
+        "relationship": [
+          "former_sweethearts",
+          "rivals"
+        ],
+        "conflict": [],
+        "event": [
+          "festival",
+          "reunion"
+        ]
+      },
+      "facts_status": "machine_inferred_unverified",
+      "verification_status": "metadata_verified",
       "is_demo": false
     }
   ],

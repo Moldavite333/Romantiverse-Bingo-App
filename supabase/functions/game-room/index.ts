@@ -1,4 +1,4 @@
-import {weightedMoments} from '../_shared/commonMoments.mjs';
+import {weightedMoments,winterPicks} from '../_shared/commonMoments.mjs';
 const BASE=Deno.env.get('SUPABASE_URL')||'';
 const SERVICE=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const allowed=['https://bingo.cheeselouisepod.com','https://moldavite333.github.io','http://localhost:5173','http://127.0.0.1:5173'];
@@ -17,7 +17,8 @@ const shuffle=(items)=>{const a=[...items];for(let i=a.length-1;i>0;i--){const b
 // Compare the labels players actually see, not generated IDs or source positions.
 const labelKey=(label)=>String(label||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 const cardKey=(squares)=>squares.map(square=>labelKey(square.label)).join('|');
-const card=(season,existingCards=[])=>{
+const card=(season,existingCards=[],room=null)=>{
+ const picks=season==='Winter'&&room?winterPicks(room.movie_title,room.release_year):null;
  const previous=new Set(existingCards.filter(Array.isArray).map(cardKey));
  for(let attempt=0;attempt<32;attempt++){
   const used=new Set();
@@ -36,8 +37,9 @@ const card=(season,existingCards=[])=>{
   const source=season==='Winter'?[...themes.Romance.filter(label=>label!=='A happy ending'),...cheese.filter(label=>label!=='A surprise announcement')]:['Romance','Spring','Summer'].includes(season)?themes.Romance:cheese;
   // Romance-only games blend familiar romance moments with the general cheese pool;
   // dealing 24 of only 28 options made separate players' cards nearly identical.
-  const other=season==='Romance'?cheese:themes[season];
-  const dealt=shuffle([...choose(source,'cheese',16),...choose(other,season==='Romance'?'cheese':'seasonal',8)]);
+  const general=picks?source.filter(label=>!picks.has(label)):source;
+  const other=picks?[...picks]:season==='Romance'?cheese:themes[season];
+  const dealt=shuffle([...choose(general,'cheese',16),...choose(other,season==='Romance'?'cheese':'seasonal',8)]);
   dealt.splice(12,0,{id:'free',label:'CHEESE LOUISE POD',category:'free'});
   if(!previous.has(cardKey(dealt)))return dealt;
  }
@@ -66,7 +68,7 @@ const releaseYear=Number.isInteger(x.release_year)&&x.release_year>=1900&&x.rele
 if(!name||!movie||!isLaunchRoom(season,movieCollection)||!['classic','chase','blackout','marathon'].includes(mode))return reply({error:'Invalid room details'},400,origin);
 const secret=token(),digest=await hash(secret),playerId=crypto.randomUUID();
 let room;for(let i=0;i<4;i++){try{room=(await query('live_rooms','POST','?select=*',{code:rand(7),movie_title:movie,movie_collection:movieCollection,poster_url:posterUrl,release_year:releaseYear,season,mode,host_player_id:playerId}))[0];break}catch(e){if(i===3)throw e}}
-const player=(await query('live_players','POST','?select=*',{id:playerId,room_id:room.id,name,token_hash:digest,card:card(season),marked:[12],free_center:true}))[0];
+const player=(await query('live_players','POST','?select=*',{id:playerId,room_id:room.id,name,token_hash:digest,card:card(season,[],room),marked:[12],free_center:true}))[0];
 return reply({room:cleanRoom(room,[player]),player_id:player.id,token:secret,card:player.card,marked:player.marked,revision:player.revision},200,origin)
 }
 const code=String(x.code||'').toUpperCase();if(!/^[A-Z2-9]{7}$/.test(code))return reply({error:'Invalid room code'},400,origin);
@@ -81,7 +83,7 @@ if(action==='join'){
 if(room.status!=='lobby')return reply({error:'Game already started'},409,origin);
 const name=String(x.name||'').trim().slice(0,32);if(!name)return reply({error:'Nickname required'},400,origin);
 const existing=await query('live_players','GET','?room_id=eq.'+room.id+'&select=id,card');if(existing.length>=12)return reply({error:'Room is full'},409,origin);
-const secret=token(),player=(await query('live_players','POST','?select=*',{room_id:room.id,name,token_hash:await hash(secret),card:card(room.season,existing.map(p=>p.card)),marked:[12],free_center:true}))[0];
+const secret=token(),player=(await query('live_players','POST','?select=*',{room_id:room.id,name,token_hash:await hash(secret),card:card(room.season,existing.map(p=>p.card),room),marked:[12],free_center:true}))[0];
 const players=await query('live_players','GET','?room_id=eq.'+room.id+'&select=*');
 return reply({room:cleanRoom(room,players),player_id:player.id,token:secret,card:player.card,marked:player.marked,revision:player.revision},200,origin)
 }
