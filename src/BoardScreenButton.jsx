@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useId,useRef,useState} from 'react';
 import './board-screen.css';
-export default function BoardScreenButton({openOnStart=false,onBackToSetup}){
+import MovieChat from './MovieChat.jsx';
+export default function BoardScreenButton({openOnStart=false,onBackToSetup,chatMovie,chatNickname,chatWon}){
  const optionsId=useId();
  const optionsButton=useRef(null);
  const [optionsOpen,setOptionsOpen]=useState(false);
@@ -72,6 +73,7 @@ export default function BoardScreenButton({openOnStart=false,onBackToSetup}){
  }
  return <div className={'board-screen-buttons'+(onBackToSetup?' has-room-return':'')}>
   {onBackToSetup&&<button type="button" className="board-room-return" onClick={backToRoom}>← Back to Play Together</button>}
+  <MovieChat movie={chatMovie} roomNickname={chatNickname} won={chatWon}/>
   {active&&<button ref={optionsButton} type="button" className="board-options-toggle" aria-expanded={optionsOpen} aria-controls={optionsId} onClick={()=>setOptionsOpen(open=>!open)}>Options</button>}
   <button ref={button} type="button" className="board-screen-toggle" aria-pressed={active} onClick={toggle}>{active?'Exit Full Screen':'Full Screen Board'}</button>
  </div>;
