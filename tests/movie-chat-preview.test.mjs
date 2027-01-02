@@ -64,7 +64,7 @@ test('preview is explicitly opt-in and integrated only in board controls',()=>{
  const transport=readFileSync(new URL('../src/services/movieChatPreview.mjs',import.meta.url),'utf8');
  const board=readFileSync(new URL('../src/BoardScreenButton.jsx',import.meta.url),'utf8');
  assert.match(component,/VITE_MOVIE_CHAT_PREVIEW==='true'/);
- assert.match(component,/if\(!movieChatPreviewEnabled\)return null/);
+ assert.match(component,/if\(!movieChatPreviewEnabled&&!movieChatLiveEnabled\)return null/);
  assert.match(component,/Local preview only/);
  assert.doesNotMatch(component,/dangerouslySetInnerHTML/);
  assert.doesNotMatch(transport,/fetch\(|localStorage|sessionStorage/);

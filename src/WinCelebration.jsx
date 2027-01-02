@@ -1,6 +1,6 @@
 import React,{useEffect,useId,useRef} from 'react';
 import './win-celebration.css';
-import {movieChatPreviewEnabled} from './MovieChat.jsx';
+import {movieChatPreviewEnabled,movieChatLiveEnabled} from './MovieChat.jsx';
 
 export default function WinCelebration({won,blackout,lines,onDismiss}){
  const dialog=useRef(null),title=useId();
@@ -12,7 +12,7 @@ export default function WinCelebration({won,blackout,lines,onDismiss}){
  },[won]);
  // The opt-in localhost Movie Chat preview replaces blocking overlays with
  // lightweight notices. Ordinary builds preserve the original own-win behavior.
- if(movieChatPreviewEnabled)return null;
+ if(movieChatPreviewEnabled||movieChatLiveEnabled)return null;
  return <dialog ref={dialog} className="win-celebration" aria-labelledby={title} onCancel={onDismiss} onKeyDown={e=>e.stopPropagation()}>
   <div className="win-prize-burst" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--piece':i}}>✦</i>)}</div>
   <div className="win-celebration-ornament" aria-hidden="true">✦ ✧ ✦</div>

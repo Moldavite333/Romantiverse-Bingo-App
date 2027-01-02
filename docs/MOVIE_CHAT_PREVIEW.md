@@ -46,3 +46,21 @@ Verification on the audited partial local checkout:
 - New `node scripts/movie-chat-multiplayer-audit.mjs` passed: mobile-sized host, desktop-sized guest in the same browser context, independent cards, complete native share payload and full text copy, denied clipboard, stalled share, typed and prepared sends, deliberate transport failure, retry, cooldown, unread and independent marking. Zero uncaught page errors. All external calls mocked or blocked.
 
 Limits: This is not a production delivery or cross-device test. BroadcastChannel has no server acknowledgment, authenticated identity or durable reconnect. Mobile-sized Chromium is not actual Samsung Internet or iOS Safari; native share/clipboard were simulated. Before deploy, complete the staging gates above, test independently authenticated physical devices, run the full repository build/artwork suite, and verify actual messaging app delivery. No Supabase writes, production rooms, merge or deployment were performed.
+
+## Phase 2 — Supabase transport, local integration only (2027-01-02)
+
+The new additive migration creates RLS-protected movie chat membership, messages, reports and distinct-line ledgers. A separate server endpoint validates Supabase Auth JWTs, validates existing shared room tokens and derives shared nicknames from the server-owned player record. It uses service-only invoker RPCs; no browser mutation grants, no public game table publication, and no public service key. Shared line announcements come from persisted marks; solo announcements are explicitly self-reported. The trigger catches announcement failures so a chat problem cannot roll back a successful mark. The client reads authorized history, listens for Postgres Changes, and recovers with a five-second history refresh; chat is opt-in and the live flag is off by default. The existing three-second room-state polling remains unchanged.
+
+Run local tests:
+```sh
+npm ci
+npm test
+node scripts/movie-chat-db-local-audit.mjs
+VITE_MOVIE_CHAT_PREVIEW=true npx vite build --outDir dist-chat-preview
+node scripts/movie-chat-preview-browser.mjs
+node scripts/movie-chat-multiplayer-audit.mjs
+```
+
+The Supabase staging-branch request was rejected because branching needs Pro. A separate free staging project was also rejected because the account has reached its two-active-free-project limit. No database migration, function deployment, Auth setting, publication, project pause, or production merge was performed. The local PostgreSQL fixture verifies SQL behavior but cannot emulate hosted Supabase Auth, Realtime authorization, gateway behavior, or cross-device delivery. Browser transport tests use independent mocked clients.
+
+**Release gate:** do not set `VITE_MOVIE_CHAT_LIVE=true` on a public build yet. Obtain an isolated project, enable and validate anonymous Auth with anti-abuse protections, review the new policies and limits, apply migration and edge endpoint there, verify authenticated cross-device realtime, actual mobile behavior, expiration/reconnect, moderation report review/hide workflow and retention, full artwork/regression and CI. Test the room trigger under real service-role writes and verify no gameplay latency regression. The live build additionally requires explicit VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, preventing an accidental implicit production target. Only then apply the reviewed migration and edge function to production and merge a deployment build that explicitly enables live chat. Existing gameplay's three-second status polling is not changed to WebSocket updates in this phase; no private card/credential data is published.

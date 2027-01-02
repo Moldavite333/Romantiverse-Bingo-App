@@ -1,0 +1,46 @@
+// Local isolated Postgres WASM fixture. Does not access Supabase or production.
+import {PGlite} from '@electric-sql/pglite';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const db=new PGlite();
+const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',c='33333333-3333-4333-8333-333333333333';
+try{
+ await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; grant usage on schema auth to authenticated; create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; create table live_rooms(id uuid primary key default gen_random_uuid(),code text,expires_at timestamptz,movie_title text,release_year integer); create table live_players(id uuid primary key default gen_random_uuid(),room_id uuid,token_hash text,name text,marked integer[],free_center boolean); grant select,update on live_players to service_role;grant select on live_rooms to service_role;create publication supabase_realtime;`);
+ await db.exec(await readFile(new URL('../supabase/migrations/20270102184136_movie_chat_live.sql',import.meta.url),'utf8'));
+ const q=(sql,args=[])=>db.query(sql,args);
+ const player=(await q("insert into live_rooms(code,expires_at,movie_title,release_year) values('AB7K2XY',now()+interval '12 hours','Venice Kiss',2027) returning id")).rows[0].id;
+ const pid=(await q("insert into live_players(room_id,token_hash,name,marked,free_center) values($1,'real-hash','Jenny',array[12],true) returning id",[player])).rows[0].id;
+ const join=async (uid,title,code=null,hash=null,announce=false)=>(await q('select movie_chat_join($1,$2,2027,$3,$4,$5,$6) as m',[uid,title,'Nick',code,hash,announce])).rows[0].m;
+ await assert.rejects(()=>join(a,'Venice Kiss','AB7K2XY','wrong',true),/Invalid player session/);
+ const j=await join(a,'Wrong Movie','AB7K2XY','real-hash',true),n=await join(b,'Venice Kiss'),other=await join(c,'Another Movie');
+ assert.equal(j.nickname,'Jenny');assert.equal(j.movieKey,n.movieKey);assert.notEqual(j.movieKey,other.movieKey);
+ const send=async (uid,id,req,body)=>(await q('select movie_chat_send($1,$2,$3,$4) as m',[uid,id,req,body])).rows[0].m;
+ const r=crypto.randomUUID();const m=await send(a,j.id,r,'Good luck, everyone!');
+ assert.equal((await send(a,j.id,r,'Good luck, everyone!')).id,m.id);
+ await assert.rejects(()=>send(c,j.id,crypto.randomUUID(),'spoof'),/Join chat first/);
+ await assert.rejects(()=>send(a,j.id,crypto.randomUUID(),'https://example.com'),/plain text/);
+ await send(a,j.id,crypto.randomUUID(),'That’s a trope!');await send(a,j.id,crypto.randomUUID(),'So cheesy! 🧀');
+ await assert.rejects(()=>send(a,j.id,crypto.randomUUID(),'spam'),/Chat cooldown/);
+ await q("update live_players set marked=array[0,1,2,3,4,12] where id=$1",[pid]);
+ await q("update live_players set marked=array[1,2,3,4,12] where id=$1",[pid]);
+ await q("update live_players set marked=array[0,1,2,3,4,12] where id=$1",[pid]);
+ assert.equal((await q("select count(*)::int n from movie_chat_messages where kind='bingo'")).rows[0].n,1);
+ await q("update live_players set marked=array(select generate_series(0,24)) where id=$1",[pid]);
+ const wins=(await q("select celebration,verified from movie_chat_messages where kind='bingo' order by created_at")).rows;
+ assert.equal(wins.length,2);assert.equal(wins[1].celebration.count,11);assert.equal(wins[1].celebration.blackout,true);assert.equal(wins[1].verified,true);
+ await db.exec("set role authenticated");await q("select set_config('request.jwt.claim.sub',$1,false)",[b]);
+ assert.equal((await q('select count(*)::int n from movie_chat_messages')).rows[0].n,5);
+ await assert.rejects(()=>q("insert into movie_chat_messages(movie_key,author_id,author,kind,body,request_id) values('x',$1,'fake','user','fake',$2)",[n.id,crypto.randomUUID()]),/permission denied/);
+ await q("select set_config('request.jwt.claim.sub',$1,false)",[c]);
+ assert.equal((await q('select count(*)::int n from movie_chat_messages')).rows[0].n,0);
+ await db.exec('reset role');
+ await q('select movie_chat_report($1,$2,$3)',[b,n.id,m.id]);
+ const solo=await join(c,'Another Movie',null,null,true),nonce=crypto.randomUUID();
+ await q('select movie_chat_solo_win($1,$2,$3,1,false)',[c,solo.id,nonce]);await q('select movie_chat_solo_win($1,$2,$3,1,false)',[c,solo.id,nonce]);
+ assert.equal((await q("select count(*)::int n from movie_chat_messages where kind='bingo' and not verified")).rows[0].n,1);
+ await assert.rejects(()=>q('select movie_chat_solo_win($1,$2,$3,1,false)',[a,j.id,nonce]),/Join chat first/);
+ assert.equal((await q('select count(*)::int n from movie_chat_reports')).rows[0].n,1);
+ await q('select movie_chat_leave($1,$2)',[b,n.id]);await db.exec('set role authenticated');await q("select set_config('request.jwt.claim.sub',$1,false)",[b]);
+ assert.equal((await q('select count(*)::int n from movie_chat_messages')).rows[0].n,0);
+ console.log('Local Postgres audit passed: authenticated movie isolation, private writes, verified room nickname, idempotent sends, rate limit, reports, consent, repeated lines, multi-line blackout.');
+}finally{await db.close()}
